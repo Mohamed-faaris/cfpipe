@@ -1,0 +1,19 @@
+{
+  "name": "@cft/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Tunnelmole-style CLI for publishing local ports and stdio MCP servers via Cloudflare Tunnel.",
+  "bin": {
+    "cft": "./dist/index.js"
+  },
+  "dependencies": {
+    "@cft/sdk": "*"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

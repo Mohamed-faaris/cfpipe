@@ -1,0 +1,24 @@
+{
+  "name": "cft",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Cloudflare Tunnel CLI, JS/TS SDK, and Vite plugin for exposing local ports and MCP servers.",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@cft/sdk && npm run build --workspace=@cft/cli && npm run build --workspace=@cft/vite-plugin",
+    "test": "npm run test --workspace=@cft/sdk",
+    "typecheck": "npm run typecheck --workspace=@cft/sdk && npm run typecheck --workspace=@cft/cli && npm run typecheck --workspace=@cft/vite-plugin",
+    "check": "npm run build && npm run test",
+    "clean": "node -e \"const fs=require('fs');['sdk','cli','vite-plugin'].forEach(p=>fs.rmSync('packages/'+p+'/dist',{recursive:true,force:true}))\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
