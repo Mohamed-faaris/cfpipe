@@ -2,6 +2,10 @@ import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import {
+  assertCloudflaredAuth,
+  assertCloudflaredInstalled,
+} from "./preflight.js";
 
 export type TunnelStatus = "free" | "mine" | "taken";
 
@@ -37,6 +41,15 @@ export interface PickPrefixOptions {
   onWarn?: (message: string) => void;
   checker?: TunnelChecker;
   rng?: () => number;
+}
+
+export interface ListedTunnel {
+  id: string;
+  name: string;
+  prefix: string;
+  mine: boolean;
+  connections: number;
+  createdAt?: string;
 }
 
 export const DEFAULT_DOMAIN = "faaris.tech";
@@ -79,6 +92,9 @@ export function checkTunnel(
   candidate: string,
   tunnelPrefix = DEFAULT_TUNNEL_PREFIX
 ): TunnelCheckResult {
+  assertCloudflaredInstalled();
+  assertCloudflaredAuth();
+
   const tunnelName = `${tunnelPrefix}${candidate}`;
   try {
     const info = execFileSync("cloudflared", ["tunnel", "info", tunnelName], {
@@ -193,6 +209,9 @@ export function ensureTunnelAndDns(
   resolved: ResolvedPrefix,
   force = false
 ): void {
+  assertCloudflaredInstalled();
+  assertCloudflaredAuth();
+
   if (resolved.status === "free") {
     execFileSync("cloudflared", ["tunnel", "create", resolved.tunnelName], {
       stdio: "inherit",
@@ -211,4 +230,50 @@ export function ensureTunnelAndDns(
     }
     throw err;
   }
+}
+
+export function listTunnels(
+  tunnelPrefix = DEFAULT_TUNNEL_PREFIX
+): ListedTunnel[] {
+  assertCloudflaredInstalled();
+  assertCloudflaredAuth();
+
+  const raw = execFileSync("cloudflared", ["tunnel", "list", "--output", "json"], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+
+  const parsed = JSON.parse(raw || "[]") as Array<{
+    id: string;
+    name: string;
+    created_at?: string;
+    connections?: unknown[];
+  }>;
+
+  const cfDir = getCloudflaredDir();
+  return parsed
+    .filter((t) => t.name.startsWith(tunnelPrefix))
+    .map((t) => ({
+      id: t.id,
+      name: t.name,
+      prefix: t.name.slice(tunnelPrefix.length),
+      mine: existsSync(join(cfDir, `${t.id}.json`)),
+      connections: Array.isArray(t.connections) ? t.connections.length : 0,
+      createdAt: t.created_at,
+    }));
+}
+
+export function deleteTunnel(
+  rawPrefix: string,
+  tunnelPrefix = DEFAULT_TUNNEL_PREFIX
+): { tunnelName: string } {
+  assertCloudflaredInstalled();
+  assertCloudflaredAuth();
+
+  const prefix = sanitizePrefix(rawPrefix);
+  const tunnelName = `${tunnelPrefix}${prefix}`;
+  execFileSync("cloudflared", ["tunnel", "delete", "-f", tunnelName], {
+    stdio: "inherit",
+  });
+  return { tunnelName };
 }

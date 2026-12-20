@@ -14,6 +14,10 @@ export interface CfpipeVitePluginOptions {
   domain?: string;
   /** Hostname suffix after prefix (default: "-mcp") */
   suffix?: string;
+  /** Optional Bearer token to protect the tunneled dev server */
+  token?: string;
+  /** Auto-generate a random Bearer token */
+  autoAuth?: boolean;
   /** Force overwrite if another tunnel owns this prefix (default: false) */
   force?: boolean;
   /** Custom duplicate retry stages (default: 1-digit x3, 2-digit x5, 3-digit x10) */
@@ -43,30 +47,37 @@ export function cfpipePlugin(options: CfpipeVitePluginOptions): Plugin {
         const addr = server.httpServer?.address();
         const port = typeof addr === "object" && addr ? addr.port : 5173;
 
-        try {
-          handle = startTunnel({
-            prefix: options.prefix,
-            port,
-            domain,
-            suffix: options.suffix ?? DEFAULT_SUFFIX,
-            force: options.force ?? false,
-            stages: options.stages,
-            quiet: options.quiet ?? true,
-            onWarn: (msg) => server.config.logger.warn(msg),
-            onLog: (msg) => server.config.logger.info(msg),
+        void startTunnel({
+          prefix: options.prefix,
+          port,
+          domain,
+          suffix: options.suffix ?? DEFAULT_SUFFIX,
+          token: options.token,
+          autoAuth: options.autoAuth,
+          force: options.force ?? false,
+          stages: options.stages,
+          quiet: options.quiet ?? true,
+          onWarn: (msg) => server.config.logger.warn(msg),
+          onLog: (msg) => server.config.logger.info(msg),
+        })
+          .then((h) => {
+            handle = h;
+            server.config.logger.info(`  ➜  Tunnel:  ${h.publicUrl}`);
+            if (h.authToken) {
+              server.config.logger.info(`  ➜  Bearer:  ${h.authToken}`);
+            }
+          })
+          .catch((err) => {
+            server.config.logger.error(
+              `[cfpipe] Failed to start tunnel:\n${
+                err instanceof Error ? err.message : String(err)
+              }`
+            );
           });
-          server.config.logger.info(`  ➜  Tunnel:  ${handle.publicUrl}`);
-        } catch (err) {
-          server.config.logger.error(
-            `[cfpipe] Failed to start tunnel: ${
-              err instanceof Error ? err.message : String(err)
-            }`
-          );
-        }
       });
 
       server.httpServer?.once("close", () => {
-        handle?.stop();
+        void handle?.stop();
         handle = null;
       });
     },

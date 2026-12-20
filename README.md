@@ -1,13 +1,13 @@
 # cfpipe
 
-**cfpipe** is a lightweight, Tunnelmole-style Cloudflare Tunnel toolkit for publishing local web servers and `stdio` MCP servers (like [DesktopCommanderMCP](https://github.com/wonderwhy-er/DesktopCommanderMCP)) to `*-mcp.faaris.tech` without touching the Cloudflare dashboard.
+**cfpipe** is a Tunnelmole-style Cloudflare Tunnel toolkit for publishing local web servers and `stdio` MCP servers (like [DesktopCommanderMCP](https://github.com/wonderwhy-er/DesktopCommanderMCP)) to `*-mcp.faaris.tech` without touching the Cloudflare dashboard.
 
 ## Monorepo Packages
 
 | Package | Path | Description |
 | :--- | :--- | :--- |
-| `cfpipe-sdk` | `packages/sdk` | JavaScript/TypeScript SDK for tunnel checks, collision retries, DNS routing, and process runners |
-| `cfpipe-cli` | `packages/cli` | TypeScript CLI (`cfpipe`) for exposing ports or `stdio` MCP commands |
+| `cfpipe-sdk` | `packages/sdk` | JS/TS SDK for tunnel checks, collision retries, Bearer auth proxy, service generators, and process runners |
+| `cfpipe-cli` | `packages/cli` | TypeScript CLI (`cfpipe`) with `doctor`, `ls`, `rm`, `up`, and `service install/uninstall` |
 | `vite-plugin-cfpipe` | `packages/vite-plugin` | Vite plugin (`cfpipePlugin`) that exposes your dev server automatically |
 
 ## Prerequisites
@@ -17,29 +17,42 @@
   ```bash
   cloudflared tunnel login
   ```
-  Select your domain (default: `faaris.tech`). This saves `~/.cloudflared/cert.pem` locally.
+  Run `cfpipe doctor` to verify your setup—if `cloudflared` or `cert.pem` is missing, `cfpipe` prints explicit OS-specific install/login steps.
 
 ## Quick Start
 
 ```bash
-npm install
-npm run check   # builds all packages and runs SDK tests
-npm link -w cfpipe-cli
-```
+npm install -g cfpipe-cli
+cfpipe doctor
 
-### CLI
-
-```bash
 # Expose a local HTTP server on port 3000
 cfpipe 3000 --prefix api
 # -> https://api-mcp.faaris.tech
 
-# Wrap DesktopCommanderMCP (stdio -> Streamable HTTP) and publish it
-cfpipe --cmd "npx -y @wonderwhy-er/desktop-commander@latest" --prefix laptop
-# -> https://laptop-mcp.faaris.tech/mcp
+# Wrap DesktopCommanderMCP (stdio -> Streamable HTTP) with auto-generated Bearer auth
+cfpipe --cmd "npx -y @wonderwhy-er/desktop-commander@latest" --prefix laptop --auto-auth
+# -> https://laptop-mcp.faaris.tech/mcp  (+ prints copy-paste MCP client JSON)
+
+# Keep it online across reboots (Linux systemd user service / macOS launchd)
+cfpipe service install --prefix laptop --cmd "npx -y @wonderwhy-er/desktop-commander@latest" --token my-secret
 ```
 
-### Vite Plugin
+## Multi-Service Mode (`cfpipe.json`)
+
+```json
+{
+  "domain": "faaris.tech",
+  "services": [
+    { "prefix": "laptop", "cmd": "npx -y @wonderwhy-er/desktop-commander@latest", "autoAuth": true },
+    { "prefix": "api", "port": 3000 }
+  ]
+}
+```
+```bash
+cfpipe up cfpipe.json
+```
+
+## Vite Plugin
 
 ```ts
 // vite.config.ts
@@ -51,23 +64,9 @@ export default defineConfig({
 });
 ```
 
-### SDK
-
-```ts
-import { startTunnel } from "cfpipe-sdk";
-
-const handle = startTunnel({ prefix: "api", port: 3000 });
-console.log("Live at:", handle.publicUrl);
-// Later: handle.stop();
-```
-
 ## Documentation
 
 - [Architecture & Workflow](docs/workflow.md)
 - [CLI Reference](docs/cli.md)
 - [SDK Reference](docs/sdk.md)
 - [Vite Plugin Guide](docs/vite-plugin.md)
-
-## Security Note
-
-Never expose shell-executing MCP servers (like DesktopCommanderMCP) publicly without authentication. Protect `*-mcp.faaris.tech` with **Cloudflare Access** (free tier supports up to 50 users).

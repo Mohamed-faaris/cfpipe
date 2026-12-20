@@ -1,13 +1,13 @@
 {
   "name": "cfpipe-cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "Tunnelmole-style CLI for publishing local ports and stdio MCP servers via Cloudflare Tunnel.",
   "bin": {
     "cfpipe": "./dist/index.js"
   },
   "dependencies": {
-    "cfpipe-sdk": "0.1.0"
+    "cfpipe-sdk": "0.2.0"
   },
   "files": [
     "dist"
@@ -18,7 +18,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Mohamed-faaris/cft.git",
+    "url": "git+https://github.com/Mohamed-faaris/cfpipe.git",
     "directory": "packages/cli"
   },
   "publishConfig": {
