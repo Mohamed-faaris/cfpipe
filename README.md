@@ -7,7 +7,7 @@
 | Package | Path | Description |
 | :--- | :--- | :--- |
 | `cfpipe-sdk` | `packages/sdk` | JavaScript/TypeScript SDK for tunnel checks, collision retries, DNS routing, and process runners |
-| `cfpipe` | `packages/cli` | TypeScript CLI (`cfpipe`) for exposing ports or `stdio` MCP commands |
+| `cfpipe-cli` | `packages/cli` | TypeScript CLI (`cfpipe`) for exposing ports or `stdio` MCP commands |
 | `vite-plugin-cfpipe` | `packages/vite-plugin` | Vite plugin (`cfpipePlugin`) that exposes your dev server automatically |
 
 ## Prerequisites
@@ -24,7 +24,7 @@
 ```bash
 npm install
 npm run check   # builds all packages and runs SDK tests
-npm link -w cfpipe
+npm link -w cfpipe-cli
 ```
 
 ### CLI

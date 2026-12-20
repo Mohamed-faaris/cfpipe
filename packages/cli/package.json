@@ -1,5 +1,5 @@
 {
-  "name": "cfpipe",
+  "name": "cfpipe-cli",
   "version": "0.1.0",
   "type": "module",
   "description": "Tunnelmole-style CLI for publishing local ports and stdio MCP servers via Cloudflare Tunnel.",

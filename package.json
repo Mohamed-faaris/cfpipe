@@ -8,9 +8,9 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build --workspace=cfpipe-sdk && npm run build --workspace=cfpipe && npm run build --workspace=vite-plugin-cfpipe",
+    "build": "npm run build --workspace=cfpipe-sdk && npm run build --workspace=cfpipe-cli && npm run build --workspace=vite-plugin-cfpipe",
     "test": "npm run test --workspace=cfpipe-sdk",
-    "typecheck": "npm run typecheck --workspace=cfpipe-sdk && npm run typecheck --workspace=cfpipe && npm run typecheck --workspace=vite-plugin-cfpipe",
+    "typecheck": "npm run typecheck --workspace=cfpipe-sdk && npm run typecheck --workspace=cfpipe-cli && npm run typecheck --workspace=vite-plugin-cfpipe",
     "check": "npm run build && npm run test",
     "clean": "node -e \"const fs=require('fs');['sdk','cli','vite-plugin'].forEach(p=>fs.rmSync('packages/'+p+'/dist',{recursive:true,force:true}))\""
   },
