@@ -6,9 +6,9 @@
 
 | Package | Path | Description |
 | :--- | :--- | :--- |
-| `@cft/sdk` | `packages/sdk` | JavaScript/TypeScript SDK for tunnel checks, collision retries, DNS routing, and process runners |
-| `@cft/cli` | `packages/cli` | TypeScript CLI (`cft`) for exposing ports or `stdio` MCP commands |
-| `@cft/vite-plugin` | `packages/vite-plugin` | Vite plugin (`cftPlugin`) that exposes your dev server automatically |
+| `@mohamed_faaris/cft-sdk` | `packages/sdk` | JavaScript/TypeScript SDK for tunnel checks, collision retries, DNS routing, and process runners |
+| `@mohamed_faaris/cft-cli` | `packages/cli` | TypeScript CLI (`cft`) for exposing ports or `stdio` MCP commands |
+| `@mohamed_faaris/cft-vite-plugin` | `packages/vite-plugin` | Vite plugin (`cftPlugin`) that exposes your dev server automatically |
 
 ## Prerequisites
 
@@ -24,7 +24,7 @@
 ```bash
 npm install
 npm run check   # builds all packages and runs SDK tests
-npm link -w @cft/cli
+npm link -w @mohamed_faaris/cft-cli
 ```
 
 ### CLI
@@ -44,7 +44,7 @@ cft --cmd "npx -y @wonderwhy-er/desktop-commander@latest" --prefix laptop
 ```ts
 // vite.config.ts
 import { defineConfig } from "vite";
-import { cftPlugin } from "@cft/vite-plugin";
+import { cftPlugin } from "@mohamed_faaris/cft-vite-plugin";
 
 export default defineConfig({
   plugins: [cftPlugin({ prefix: "myapp" })],
@@ -54,7 +54,7 @@ export default defineConfig({
 ### SDK
 
 ```ts
-import { startTunnel } from "@cft/sdk";
+import { startTunnel } from "@mohamed_faaris/cft-sdk";
 
 const handle = startTunnel({ prefix: "api", port: 3000 });
 console.log("Live at:", handle.publicUrl);

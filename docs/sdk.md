@@ -1,4 +1,4 @@
-# SDK Reference (`@cft/sdk`)
+# SDK Reference (`@mohamed_faaris/cft-sdk`)
 
 ## Exports
 

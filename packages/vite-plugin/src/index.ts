@@ -4,7 +4,7 @@ import {
   startTunnel,
   type ExposeHandle,
   type RetryStage,
-} from "@cft/sdk";
+} from "@mohamed_faaris/cft-sdk";
 import type { Plugin } from "vite";
 
 export interface CftVitePluginOptions {
@@ -27,7 +27,7 @@ export function cftPlugin(options: CftVitePluginOptions): Plugin {
   const domain = options.domain ?? process.env.CF_DOMAIN ?? DEFAULT_DOMAIN;
 
   return {
-    name: "@cft/vite-plugin",
+    name: "@mohamed_faaris/cft-vite-plugin",
     apply: "serve",
 
     config() {

@@ -1,4 +1,4 @@
-# CLI Reference (`@cft/cli`)
+# CLI Reference (`@mohamed_faaris/cft-cli`)
 
 ```text
 cft <port> --prefix <word> [options]

@@ -8,9 +8,9 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build --workspace=@cft/sdk && npm run build --workspace=@cft/cli && npm run build --workspace=@cft/vite-plugin",
-    "test": "npm run test --workspace=@cft/sdk",
-    "typecheck": "npm run typecheck --workspace=@cft/sdk && npm run typecheck --workspace=@cft/cli && npm run typecheck --workspace=@cft/vite-plugin",
+    "build": "npm run build --workspace=@mohamed_faaris/cft-sdk && npm run build --workspace=@mohamed_faaris/cft-cli && npm run build --workspace=@mohamed_faaris/cft-vite-plugin",
+    "test": "npm run test --workspace=@mohamed_faaris/cft-sdk",
+    "typecheck": "npm run typecheck --workspace=@mohamed_faaris/cft-sdk && npm run typecheck --workspace=@mohamed_faaris/cft-cli && npm run typecheck --workspace=@mohamed_faaris/cft-vite-plugin",
     "check": "npm run build && npm run test",
     "clean": "node -e \"const fs=require('fs');['sdk','cli','vite-plugin'].forEach(p=>fs.rmSync('packages/'+p+'/dist',{recursive:true,force:true}))\""
   },
@@ -20,5 +20,9 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mohamed-faaris/cft.git"
   }
 }

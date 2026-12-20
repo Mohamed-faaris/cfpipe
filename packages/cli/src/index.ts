@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { hostname } from "node:os";
-import { DEFAULT_DOMAIN, DEFAULT_SUFFIX, startTunnel } from "@cft/sdk";
+import { DEFAULT_DOMAIN, DEFAULT_SUFFIX, startTunnel } from "@mohamed_faaris/cft-sdk";
 
 const args = process.argv.slice(2);
 

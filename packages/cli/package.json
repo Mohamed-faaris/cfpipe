@@ -1,5 +1,5 @@
 {
-  "name": "@cft/cli",
+  "name": "@mohamed_faaris/cft-cli",
   "version": "0.1.0",
   "type": "module",
   "description": "Tunnelmole-style CLI for publishing local ports and stdio MCP servers via Cloudflare Tunnel.",
@@ -7,7 +7,7 @@
     "cft": "./dist/index.js"
   },
   "dependencies": {
-    "@cft/sdk": "*"
+    "@mohamed_faaris/cft-sdk": "0.1.0"
   },
   "files": [
     "dist"
@@ -15,5 +15,13 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mohamed-faaris/cft.git",
+    "directory": "packages/cli"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

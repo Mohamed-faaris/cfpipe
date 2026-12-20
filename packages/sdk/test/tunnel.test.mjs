@@ -7,7 +7,7 @@ import {
   DEFAULT_RETRY_STAGES,
 } from "../dist/index.js";
 
-describe("@cft/sdk tunnel helpers", () => {
+describe("@mohamed_faaris/cft-sdk tunnel helpers", () => {
   it("sanitizes prefixes into DNS-safe labels", () => {
     assert.equal(sanitizePrefix("  My Laptop!! "), "my-laptop");
     assert.equal(sanitizePrefix("api_v2"), "api-v2");

@@ -1,5 +1,5 @@
 {
-  "name": "@cft/vite-plugin",
+  "name": "@mohamed_faaris/cft-vite-plugin",
   "version": "0.1.0",
   "type": "module",
   "description": "Vite dev-server plugin that publishes your local server over Cloudflare Tunnel.",
@@ -12,7 +12,7 @@
     }
   },
   "dependencies": {
-    "@cft/sdk": "*"
+    "@mohamed_faaris/cft-sdk": "0.1.0"
   },
   "peerDependencies": {
     "vite": ">=4.0.0"
@@ -26,5 +26,13 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mohamed-faaris/cft.git",
+    "directory": "packages/vite-plugin"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

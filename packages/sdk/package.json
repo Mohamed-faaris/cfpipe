@@ -1,5 +1,5 @@
 {
-  "name": "@cft/sdk",
+  "name": "@mohamed_faaris/cft-sdk",
   "version": "0.1.0",
   "type": "module",
   "description": "JavaScript/TypeScript SDK for managing Cloudflare Tunnels with automatic collision retries.",
@@ -18,5 +18,13 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test test/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mohamed-faaris/cft.git",
+    "directory": "packages/sdk"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
