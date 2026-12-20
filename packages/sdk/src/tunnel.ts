@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import {
@@ -66,6 +66,10 @@ export function getCloudflaredDir(): string {
   return join(homedir(), ".cloudflared");
 }
 
+export function getCfpipeConfigPath(tunnelName: string): string {
+  return join(homedir(), ".cfpipe", "configs", `${tunnelName}.yml`);
+}
+
 export function sanitizePrefix(raw: string): string {
   const cleaned = raw
     .toLowerCase()
@@ -88,6 +92,33 @@ export function buildHostname(
   return `${prefix}${suffix}.${domain}`;
 }
 
+function queryTunnelByName(tunnelName: string): {
+  id: string;
+  name: string;
+  connections: number;
+} | null {
+  const raw = execFileSync(
+    "cloudflared",
+    ["tunnel", "list", "--output", "json", "--name", tunnelName],
+    {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }
+  );
+  const parsed = JSON.parse(raw || "[]") as Array<{
+    id: string;
+    name: string;
+    connections?: unknown[];
+  }>;
+  const exact = parsed.find((t) => t.name === tunnelName);
+  if (!exact) return null;
+  return {
+    id: exact.id,
+    name: exact.name,
+    connections: Array.isArray(exact.connections) ? exact.connections.length : 0,
+  };
+}
+
 export function checkTunnel(
   candidate: string,
   tunnelPrefix = DEFAULT_TUNNEL_PREFIX
@@ -97,22 +128,21 @@ export function checkTunnel(
 
   const tunnelName = `${tunnelPrefix}${candidate}`;
   try {
-    const info = execFileSync("cloudflared", ["tunnel", "info", tunnelName], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    });
-    const id =
-      info.match(
-        /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i
-      )?.[1] ?? null;
-    const isMine = Boolean(
-      id && existsSync(join(getCloudflaredDir(), `${id}.json`))
-    );
+    const found = queryTunnelByName(tunnelName);
+    if (!found) {
+      return {
+        status: "free",
+        tunnelName,
+        id: null,
+        info: null,
+      };
+    }
+    const isMine = existsSync(join(getCloudflaredDir(), `${found.id}.json`));
     return {
       status: isMine ? "mine" : "taken",
       tunnelName,
-      id,
-      info: info.trim(),
+      id: found.id,
+      info: `ID=${found.id}, connections=${found.connections}`,
     };
   } catch {
     return {
@@ -205,31 +235,70 @@ export function pickAvailablePrefix(
   );
 }
 
+export function writeTunnelConfig(
+  tunnelName: string,
+  tunnelId: string,
+  hostname: string,
+  targetPort: number
+): string {
+  const cfgPath = getCfpipeConfigPath(tunnelName);
+  mkdirSync(join(homedir(), ".cfpipe", "configs"), { recursive: true });
+  const credsPath = join(getCloudflaredDir(), `${tunnelId}.json`);
+  const content = [
+    `tunnel: ${tunnelId}`,
+    `credentials-file: ${credsPath}`,
+    "ingress:",
+    `  - hostname: ${hostname}`,
+    `    service: http://127.0.0.1:${targetPort}`,
+    "  - service: http_status:404",
+    "",
+  ].join("\n");
+  writeFileSync(cfgPath, content, "utf8");
+  return cfgPath;
+}
+
 export function ensureTunnelAndDns(
   resolved: ResolvedPrefix,
   force = false
-): void {
+): string {
   assertCloudflaredInstalled();
   assertCloudflaredAuth();
+
+  let tunnelId = resolved.id;
 
   if (resolved.status === "free") {
     execFileSync("cloudflared", ["tunnel", "create", resolved.tunnelName], {
       stdio: "inherit",
     });
+    const created = queryTunnelByName(resolved.tunnelName);
+    tunnelId = created?.id ?? null;
+  }
+
+  if (!tunnelId) {
+    const found = queryTunnelByName(resolved.tunnelName);
+    tunnelId = found?.id ?? null;
+  }
+
+  if (!tunnelId) {
+    throw new Error(`Could not resolve tunnel ID for "${resolved.tunnelName}".`);
   }
 
   const dnsArgs = ["tunnel", "route", "dns"];
-  if (force) dnsArgs.push("--overwrite-dns");
-  dnsArgs.push(resolved.tunnelName, resolved.hostname);
+  if (force || resolved.status === "free") {
+    dnsArgs.push("--overwrite-dns");
+  }
+  dnsArgs.push(tunnelId, resolved.hostname);
 
   try {
     execFileSync("cloudflared", dnsArgs, { stdio: "inherit" });
   } catch (err) {
     if (resolved.status === "mine" && !force) {
-      return;
+      return tunnelId;
     }
     throw err;
   }
+
+  return tunnelId;
 }
 
 export function listTunnels(

@@ -13,6 +13,7 @@ import { acquireLock, releaseLock } from "./state.js";
 import {
   ensureTunnelAndDns,
   pickAvailablePrefix,
+  writeTunnelConfig,
   type PickPrefixOptions,
   type ResolvedPrefix,
 } from "./tunnel.js";
@@ -81,7 +82,7 @@ export async function startTunnel(
     rng: options.rng,
   });
 
-  ensureTunnelAndDns(resolved, options.force);
+  const tunnelId = ensureTunnelAndDns(resolved, options.force);
 
   const authToken = options.token ?? (options.autoAuth ? generateAuthToken() : null);
   let authProxy: AuthProxyHandle | null = null;
@@ -157,12 +158,19 @@ export async function startTunnel(
     spawnManaged("supergateway", "npx", gwArgs);
   }
 
+  const cfConfigPath = writeTunnelConfig(
+    resolved.tunnelName,
+    tunnelId,
+    resolved.hostname,
+    tunnelTargetPort
+  );
+
   spawnManaged("cloudflared", "cloudflared", [
     "tunnel",
+    "--config",
+    cfConfigPath,
     "run",
-    "--url",
-    `http://127.0.0.1:${tunnelTargetPort}`,
-    resolved.tunnelName,
+    tunnelId,
   ]);
 
   const stop = async () => {

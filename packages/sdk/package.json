@@ -1,6 +1,6 @@
 {
   "name": "cfpipe-sdk",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "JavaScript/TypeScript SDK for managing Cloudflare Tunnels with automatic collision retries.",
   "main": "./dist/index.js",
