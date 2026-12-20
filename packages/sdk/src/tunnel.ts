@@ -41,7 +41,7 @@ export interface PickPrefixOptions {
 
 export const DEFAULT_DOMAIN = "faaris.tech";
 export const DEFAULT_SUFFIX = "-mcp";
-export const DEFAULT_TUNNEL_PREFIX = "cft-";
+export const DEFAULT_TUNNEL_PREFIX = "cfpipe-";
 
 export const DEFAULT_RETRY_STAGES: RetryStage[] = [
   { digits: 1, tries: 3 },
@@ -151,7 +151,7 @@ export function pickAvailablePrefix(
   }
 
   warn(
-    `[cft] "${buildHostname(basePrefix, domain, suffix)}" is already in use by another device.\n` +
+    `[cfpipe] "${buildHostname(basePrefix, domain, suffix)}" is already in use by another device.\n` +
       `  Tunnel: ${first.tunnelName} (ID: ${first.id ?? "unknown"})\n` +
       `  Trying random suffixes (1-digit x3, 2-digit x5, 3-digit x10)...`
   );
@@ -168,7 +168,7 @@ export function pickAvailablePrefix(
       const hostname = buildHostname(candidate, domain, suffix);
 
       if (result.status !== "taken") {
-        warn(`[cft] Using fallback: ${hostname}`);
+        warn(`[cfpipe] Using fallback: ${hostname}`);
         return {
           ...result,
           prefix: candidate,

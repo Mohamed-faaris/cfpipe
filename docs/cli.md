@@ -1,8 +1,8 @@
-# CLI Reference (`@mohamed_faaris/cft-cli`)
+# CLI Reference (`cfpipe`)
 
 ```text
-cft <port> --prefix <word> [options]
-cft --cmd "<stdio MCP command>" --prefix <word> [options]
+cfpipe <port> --prefix <word> [options]
+cfpipe --cmd "<stdio MCP command>" --prefix <word> [options]
 ```
 
 ## Flags

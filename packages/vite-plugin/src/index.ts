@@ -4,10 +4,10 @@ import {
   startTunnel,
   type ExposeHandle,
   type RetryStage,
-} from "@mohamed_faaris/cft-sdk";
+} from "cfpipe-sdk";
 import type { Plugin } from "vite";
 
-export interface CftVitePluginOptions {
+export interface CfpipeVitePluginOptions {
   /** Subdomain prefix, e.g. "myapp" -> myapp-mcp.faaris.tech */
   prefix: string;
   /** Cloudflare domain (default: CF_DOMAIN env or "faaris.tech") */
@@ -22,12 +22,12 @@ export interface CftVitePluginOptions {
   quiet?: boolean;
 }
 
-export function cftPlugin(options: CftVitePluginOptions): Plugin {
+export function cfpipePlugin(options: CfpipeVitePluginOptions): Plugin {
   let handle: ExposeHandle | null = null;
   const domain = options.domain ?? process.env.CF_DOMAIN ?? DEFAULT_DOMAIN;
 
   return {
-    name: "@mohamed_faaris/cft-vite-plugin",
+    name: "vite-plugin-cfpipe",
     apply: "serve",
 
     config() {
@@ -58,7 +58,7 @@ export function cftPlugin(options: CftVitePluginOptions): Plugin {
           server.config.logger.info(`  ➜  Tunnel:  ${handle.publicUrl}`);
         } catch (err) {
           server.config.logger.error(
-            `[cft] Failed to start tunnel: ${
+            `[cfpipe] Failed to start tunnel: ${
               err instanceof Error ? err.message : String(err)
             }`
           );

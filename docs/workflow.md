@@ -1,7 +1,7 @@
 # Architecture & Workflow
 
 1. **One-time auth per device:** Run `cloudflared tunnel login` once to save `~/.cloudflared/cert.pem`.
-2. **Ownership & duplicate check:** `cft` runs `cloudflared tunnel info cft-<prefix>`:
+2. **Ownership & duplicate check:** `cfpipe` runs `cloudflared tunnel info cfpipe-<prefix>`:
    - `free` → tunnel doesn't exist yet; creates it and routes DNS.
    - `mine` → tunnel exists and `~/.cloudflared/<tunnel-id>.json` is present locally; reuses it.
    - `taken` → tunnel exists without local credentials; logs the conflicting tunnel name/ID and retries with random non-repeating numeric suffixes:

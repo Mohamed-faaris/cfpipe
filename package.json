@@ -1,5 +1,5 @@
 {
-  "name": "cft",
+  "name": "cfpipe-monorepo",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -8,9 +8,9 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build --workspace=@mohamed_faaris/cft-sdk && npm run build --workspace=@mohamed_faaris/cft-cli && npm run build --workspace=@mohamed_faaris/cft-vite-plugin",
-    "test": "npm run test --workspace=@mohamed_faaris/cft-sdk",
-    "typecheck": "npm run typecheck --workspace=@mohamed_faaris/cft-sdk && npm run typecheck --workspace=@mohamed_faaris/cft-cli && npm run typecheck --workspace=@mohamed_faaris/cft-vite-plugin",
+    "build": "npm run build --workspace=cfpipe-sdk && npm run build --workspace=cfpipe && npm run build --workspace=vite-plugin-cfpipe",
+    "test": "npm run test --workspace=cfpipe-sdk",
+    "typecheck": "npm run typecheck --workspace=cfpipe-sdk && npm run typecheck --workspace=cfpipe && npm run typecheck --workspace=vite-plugin-cfpipe",
     "check": "npm run build && npm run test",
     "clean": "node -e \"const fs=require('fs');['sdk','cli','vite-plugin'].forEach(p=>fs.rmSync('packages/'+p+'/dist',{recursive:true,force:true}))\""
   },

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { hostname } from "node:os";
-import { DEFAULT_DOMAIN, DEFAULT_SUFFIX, startTunnel } from "@mohamed_faaris/cft-sdk";
+import { DEFAULT_DOMAIN, DEFAULT_SUFFIX, startTunnel } from "cfpipe-sdk";
 
 const args = process.argv.slice(2);
 
@@ -17,8 +17,8 @@ if (hasFlag("--help") || hasFlag("-h") || args.length === 0) {
   console.log(`cft - Publish local ports and stdio MCP servers via Cloudflare Tunnel
 
 Usage:
-  cft <port> --prefix <word> [options]
-  cft --cmd "<stdio MCP command>" --prefix <word> [options]
+  cfpipe <port> --prefix <word> [options]
+  cfpipe --cmd "<stdio MCP command>" --prefix <word> [options]
 
 Options:
   --prefix <word>     Subdomain prefix (e.g. "laptop" -> laptop-mcp.faaris.tech)
@@ -32,9 +32,9 @@ Options:
   -h, --help          Show this help message
 
 Examples:
-  cft 3000 --prefix api
-  cft --cmd "npx -y @wonderwhy-er/desktop-commander@latest" --prefix laptop
-  cft 5173 --prefix myapp --suffix ""
+  cfpipe 3000 --prefix api
+  cfpipe --cmd "npx -y @wonderwhy-er/desktop-commander@latest" --prefix laptop
+  cfpipe 5173 --prefix myapp --suffix ""
 `);
   process.exit(0);
 }

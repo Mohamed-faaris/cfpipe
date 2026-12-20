@@ -1,5 +1,5 @@
 {
-  "name": "@mohamed_faaris/cft-vite-plugin",
+  "name": "vite-plugin-cfpipe",
   "version": "0.1.0",
   "type": "module",
   "description": "Vite dev-server plugin that publishes your local server over Cloudflare Tunnel.",
@@ -12,7 +12,7 @@
     }
   },
   "dependencies": {
-    "@mohamed_faaris/cft-sdk": "0.1.0"
+    "cfpipe-sdk": "0.1.0"
   },
   "peerDependencies": {
     "vite": ">=4.0.0"

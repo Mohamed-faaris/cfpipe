@@ -1,14 +1,14 @@
-# cft
+# cfpipe
 
-**cft** is a lightweight, Tunnelmole-style Cloudflare Tunnel toolkit for publishing local web servers and `stdio` MCP servers (like [DesktopCommanderMCP](https://github.com/wonderwhy-er/DesktopCommanderMCP)) to `*-mcp.faaris.tech` without touching the Cloudflare dashboard.
+**cfpipe** is a lightweight, Tunnelmole-style Cloudflare Tunnel toolkit for publishing local web servers and `stdio` MCP servers (like [DesktopCommanderMCP](https://github.com/wonderwhy-er/DesktopCommanderMCP)) to `*-mcp.faaris.tech` without touching the Cloudflare dashboard.
 
 ## Monorepo Packages
 
 | Package | Path | Description |
 | :--- | :--- | :--- |
-| `@mohamed_faaris/cft-sdk` | `packages/sdk` | JavaScript/TypeScript SDK for tunnel checks, collision retries, DNS routing, and process runners |
-| `@mohamed_faaris/cft-cli` | `packages/cli` | TypeScript CLI (`cft`) for exposing ports or `stdio` MCP commands |
-| `@mohamed_faaris/cft-vite-plugin` | `packages/vite-plugin` | Vite plugin (`cftPlugin`) that exposes your dev server automatically |
+| `cfpipe-sdk` | `packages/sdk` | JavaScript/TypeScript SDK for tunnel checks, collision retries, DNS routing, and process runners |
+| `cfpipe` | `packages/cli` | TypeScript CLI (`cfpipe`) for exposing ports or `stdio` MCP commands |
+| `vite-plugin-cfpipe` | `packages/vite-plugin` | Vite plugin (`cfpipePlugin`) that exposes your dev server automatically |
 
 ## Prerequisites
 
@@ -24,18 +24,18 @@
 ```bash
 npm install
 npm run check   # builds all packages and runs SDK tests
-npm link -w @mohamed_faaris/cft-cli
+npm link -w cfpipe
 ```
 
 ### CLI
 
 ```bash
 # Expose a local HTTP server on port 3000
-cft 3000 --prefix api
+cfpipe 3000 --prefix api
 # -> https://api-mcp.faaris.tech
 
 # Wrap DesktopCommanderMCP (stdio -> Streamable HTTP) and publish it
-cft --cmd "npx -y @wonderwhy-er/desktop-commander@latest" --prefix laptop
+cfpipe --cmd "npx -y @wonderwhy-er/desktop-commander@latest" --prefix laptop
 # -> https://laptop-mcp.faaris.tech/mcp
 ```
 
@@ -44,17 +44,17 @@ cft --cmd "npx -y @wonderwhy-er/desktop-commander@latest" --prefix laptop
 ```ts
 // vite.config.ts
 import { defineConfig } from "vite";
-import { cftPlugin } from "@mohamed_faaris/cft-vite-plugin";
+import { cfpipePlugin } from "vite-plugin-cfpipe";
 
 export default defineConfig({
-  plugins: [cftPlugin({ prefix: "myapp" })],
+  plugins: [cfpipePlugin({ prefix: "myapp" })],
 });
 ```
 
 ### SDK
 
 ```ts
-import { startTunnel } from "@mohamed_faaris/cft-sdk";
+import { startTunnel } from "cfpipe-sdk";
 
 const handle = startTunnel({ prefix: "api", port: 3000 });
 console.log("Live at:", handle.publicUrl);

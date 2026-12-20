@@ -7,7 +7,7 @@ import {
   DEFAULT_RETRY_STAGES,
 } from "../dist/index.js";
 
-describe("@mohamed_faaris/cft-sdk tunnel helpers", () => {
+describe("cfpipe-sdk tunnel helpers", () => {
   it("sanitizes prefixes into DNS-safe labels", () => {
     assert.equal(sanitizePrefix("  My Laptop!! "), "my-laptop");
     assert.equal(sanitizePrefix("api_v2"), "api-v2");
@@ -29,7 +29,7 @@ describe("@mohamed_faaris/cft-sdk tunnel helpers", () => {
     const freeRes = pickAvailablePrefix("laptop", {
       domain: "faaris.tech",
       suffix: "-mcp",
-      checker: (c) => ({ status: "free", tunnelName: `cft-${c}`, id: null, info: null }),
+      checker: (c) => ({ status: "free", tunnelName: `cfpipe-${c}`, id: null, info: null }),
     });
     assert.equal(freeRes.prefix, "laptop");
     assert.equal(freeRes.hostname, "laptop-mcp.faaris.tech");
@@ -38,7 +38,7 @@ describe("@mohamed_faaris/cft-sdk tunnel helpers", () => {
     const mineRes = pickAvailablePrefix("laptop", {
       domain: "faaris.tech",
       suffix: "-mcp",
-      checker: (c) => ({ status: "mine", tunnelName: `cft-${c}`, id: "11111111-1111-1111-1111-111111111111", info: "ok" }),
+      checker: (c) => ({ status: "mine", tunnelName: `cfpipe-${c}`, id: "11111111-1111-1111-1111-111111111111", info: "ok" }),
     });
     assert.equal(mineRes.prefix, "laptop");
     assert.equal(mineRes.status, "mine");
@@ -60,12 +60,12 @@ describe("@mohamed_faaris/cft-sdk tunnel helpers", () => {
         if (call <= 9) {
           return {
             status: "taken",
-            tunnelName: `cft-${candidate}`,
+            tunnelName: `cfpipe-${candidate}`,
             id: `00000000-0000-0000-0000-${String(call).padStart(12, "0")}`,
             info: "active",
           };
         }
-        return { status: "free", tunnelName: `cft-${candidate}`, id: null, info: null };
+        return { status: "free", tunnelName: `cfpipe-${candidate}`, id: null, info: null };
       },
     });
 
@@ -90,7 +90,7 @@ describe("@mohamed_faaris/cft-sdk tunnel helpers", () => {
             calls += 1;
             return {
               status: "taken",
-              tunnelName: `cft-${candidate}`,
+              tunnelName: `cfpipe-${candidate}`,
               id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
               info: "active",
             };
@@ -106,7 +106,7 @@ describe("@mohamed_faaris/cft-sdk tunnel helpers", () => {
       force: true,
       checker: (c) => ({
         status: "taken",
-        tunnelName: `cft-${c}`,
+        tunnelName: `cfpipe-${c}`,
         id: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
         info: "active",
       }),

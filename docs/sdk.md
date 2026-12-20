@@ -1,4 +1,4 @@
-# SDK Reference (`@mohamed_faaris/cft-sdk`)
+# SDK Reference (`cfpipe-sdk`)
 
 ## Exports
 
