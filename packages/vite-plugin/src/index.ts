@@ -12,7 +12,7 @@ export interface CfpipeVitePluginOptions {
   prefix: string;
   /** Cloudflare domain (default: CF_DOMAIN env or "faaris.tech") */
   domain?: string;
-  /** Hostname suffix after prefix (default: "-mcp") */
+  /** Optional hostname suffix after prefix (default: "") */
   suffix?: string;
   /** Optional Bearer token to protect the tunneled dev server */
   token?: string;

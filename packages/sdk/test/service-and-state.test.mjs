@@ -19,7 +19,7 @@ describe("cfpipe-sdk service definitions, locks, and explicit errors", () => {
     const def = generateServiceDefinition(
       {
         prefix: "laptop",
-        cmd: "npx -y @wonderwhy-er/desktop-commander@latest",
+        cmd: "npx -y @modelcontextprotocol/server-filesystem /workspace",
         token: "secret123",
       },
       "linux",
@@ -31,7 +31,7 @@ describe("cfpipe-sdk service definitions, locks, and explicit errors", () => {
       def.filePath,
       "/home/testuser/.config/systemd/user/cfpipe-laptop.service"
     );
-    assert.match(def.content, /ExecStart=cfpipe --prefix laptop --cmd "npx -y @wonderwhy-er\/desktop-commander@latest" --token secret123/);
+    assert.match(def.content, /ExecStart=cfpipe --prefix laptop --cmd "npx -y @modelcontextprotocol\/server-filesystem \/workspace" --token secret123/);
     assert.match(def.content, /Restart=always/);
   });
 

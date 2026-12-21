@@ -53,7 +53,7 @@ export interface ListedTunnel {
 }
 
 export const DEFAULT_DOMAIN = "faaris.tech";
-export const DEFAULT_SUFFIX = "-mcp";
+export const DEFAULT_SUFFIX = "";
 export const DEFAULT_TUNNEL_PREFIX = "cfpipe-";
 
 export const DEFAULT_RETRY_STAGES: RetryStage[] = [

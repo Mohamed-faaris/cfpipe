@@ -1,6 +1,6 @@
 # cfpipe
 
-**cfpipe** is a Tunnelmole-style Cloudflare Tunnel toolkit for publishing local web servers and `stdio` MCP servers (like [DesktopCommanderMCP](https://github.com/wonderwhy-er/DesktopCommanderMCP)) to `*-mcp.faaris.tech` without touching the Cloudflare dashboard.
+**cfpipe** is a Tunnelmole-style Cloudflare Tunnel toolkit for publishing local web servers and `stdio` MCP servers to your own domain without touching the Cloudflare dashboard.
 
 ## Monorepo Packages
 
@@ -29,12 +29,12 @@ cfpipe doctor
 cfpipe 3000 --prefix api
 # -> https://api-mcp.faaris.tech
 
-# Wrap DesktopCommanderMCP (stdio -> Streamable HTTP) with auto-generated Bearer auth
-cfpipe --cmd "npx -y @wonderwhy-er/desktop-commander@latest" --prefix laptop --auto-auth
+# Wrap a stdio MCP server (stdio -> Streamable HTTP)
+cfpipe --cmd "npx -y @modelcontextprotocol/server-filesystem /workspace" --prefix laptop --auto-auth
 # -> https://laptop-mcp.faaris.tech/mcp  (+ prints copy-paste MCP client JSON)
 
 # Keep it online across reboots (Linux systemd user service / macOS launchd)
-cfpipe service install --prefix laptop --cmd "npx -y @wonderwhy-er/desktop-commander@latest" --token my-secret
+cfpipe service install --prefix laptop --cmd "npx -y @modelcontextprotocol/server-filesystem /workspace" --token my-secret
 ```
 
 ## Multi-Service Mode (`cfpipe.json`)
@@ -43,7 +43,7 @@ cfpipe service install --prefix laptop --cmd "npx -y @wonderwhy-er/desktop-comma
 {
   "domain": "faaris.tech",
   "services": [
-    { "prefix": "laptop", "cmd": "npx -y @wonderwhy-er/desktop-commander@latest", "autoAuth": true },
+    { "prefix": "laptop", "cmd": "npx -y @modelcontextprotocol/server-filesystem /workspace", "autoAuth": true },
     { "prefix": "api", "port": 3000 }
   ]
 }
@@ -70,3 +70,19 @@ export default defineConfig({
 - [CLI Reference](docs/cli.md)
 - [SDK Reference](docs/sdk.md)
 - [Vite Plugin Guide](docs/vite-plugin.md)
+
+## Optional Profiles (`config.yaml`)
+
+Suffix and Bearer token both default to **none**. You can optionally save reusable settings to `config.yaml` or a named profile under `~/.cfpipe/profiles/<name>.yaml`:
+
+```bash
+# Save a named profile
+cfpipe config set --profile work --prefix api --port 3000 --save
+
+# Or write a local config.yaml
+cfpipe config set --profile work --prefix api --port 3000 --out ./config.yaml
+
+# Load and run (CLI flags override profile values)
+cfpipe --profile work
+cfpipe --config ./config.yaml
+```

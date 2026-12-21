@@ -112,6 +112,6 @@ describe("cfpipe-sdk tunnel helpers", () => {
       }),
     });
     assert.equal(res.prefix, "laptop");
-    assert.equal(res.hostname, "laptop-mcp.faaris.tech");
+    assert.equal(res.hostname, "laptop.faaris.tech");
   });
 });

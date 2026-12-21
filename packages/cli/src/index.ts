@@ -8,13 +8,18 @@ import {
   deleteTunnel,
   formatMcpClientConfig,
   installService,
+  listProfiles,
   listTunnels,
+  loadProfile,
   readState,
   runDoctor,
+  saveProfile,
+  serializeProfileYaml,
   startTunnel,
   uninstallService,
   type ExposeHandle,
   type ExposeOptions,
+  type ProfileConfig,
 } from "cfpipe-sdk";
 
 const args = process.argv.slice(2);
@@ -35,6 +40,11 @@ function printHelp(): void {
 Usage:
   cfpipe <port> --prefix <word> [options]
   cfpipe --cmd "<stdio MCP command>" --prefix <word> [options]
+  cfpipe --profile <name> [overrides]
+  cfpipe --config <path/to/config.yaml> [overrides]
+  cfpipe config set --profile <name> [options] [--out config.yaml]
+  cfpipe config list
+  cfpipe config show <name|path>
   cfpipe up [cfpipe.json]
   cfpipe ls
   cfpipe rm <prefix>
@@ -43,14 +53,16 @@ Usage:
   cfpipe service uninstall --prefix <word>
 
 Options:
-  --prefix <word>     Subdomain prefix (e.g. "laptop" -> laptop-mcp.faaris.tech)
+  --prefix <word>     Subdomain prefix (e.g. "laptop" -> laptop.faaris.tech)
   --domain <domain>   Base domain (default: CF_DOMAIN env or "${DEFAULT_DOMAIN}")
-  --suffix <suffix>   Hostname suffix (default: "${DEFAULT_SUFFIX}")
+  --suffix <suffix>   Optional hostname suffix (default: none)
   --port <port>       Local port to expose (auto-picked free port when used with --cmd)
   --cmd <command>     Wrap a stdio MCP server with supergateway -> Streamable HTTP
-  --base-path <path>  Optional base path (e.g. "/desktop")
-  --token <secret>    Require Authorization: Bearer <secret> on every request
+  --base-path <path>  Optional base path (e.g. "/app")
+  --token <secret>    Optional Bearer token required on every request (default: none)
   --auto-auth         Auto-generate a strong random Bearer token
+  --profile <name>    Optional saved YAML profile name from ~/.cfpipe/profiles/<name>.yaml
+  --config <path>     Optional path to a config.yaml profile file
   --no-restart        Disable automatic restart if cloudflared/supergateway exits
   --force             Overwrite existing DNS/tunnel ownership intentionally
   --quiet             Suppress cloudflared and supergateway output
@@ -59,8 +71,11 @@ Options:
 Examples:
   cfpipe doctor
   cfpipe 3000 --prefix api
-  cfpipe --cmd "npx -y @wonderwhy-er/desktop-commander@latest" --prefix laptop --auto-auth
-  cfpipe service install --cmd "npx -y @wonderwhy-er/desktop-commander@latest" --prefix laptop --token mysecret
+  cfpipe --cmd "npx -y @modelcontextprotocol/server-filesystem /workspace" --prefix laptop
+  cfpipe config set --profile work --prefix api --port 3000 --save
+  cfpipe --profile work
+  cfpipe --config ./config.yaml
+  cfpipe service install --cmd "npx -y @modelcontextprotocol/server-filesystem /workspace" --prefix laptop
   cfpipe up cfpipe.json
 `);
 }
@@ -110,6 +125,63 @@ async function cmdRemove(rest: string[]): Promise<void> {
   console.log(`Deleted tunnel: ${tunnelName}`);
 }
 
+async function cmdConfig(rest: string[]): Promise<void> {
+  const action = rest[0];
+  const flags = rest.slice(1);
+
+  if (action === "list" || action === "ls") {
+    const profiles = listProfiles();
+    if (profiles.length === 0) {
+      console.log("No saved profiles found in ~/.cfpipe/profiles.");
+      return;
+    }
+    for (const p of profiles) {
+      console.log(p);
+    }
+    return;
+  }
+
+  if (action === "show") {
+    const target = flags[0] ?? getFlag(flags, "--profile") ?? getFlag(flags, "--config");
+    if (!target) {
+      console.error("Usage: cfpipe config show <profile-name|config.yaml>");
+      process.exit(1);
+    }
+    const cfg = loadProfile(target);
+    process.stdout.write(serializeProfileYaml(cfg));
+    return;
+  }
+
+  if (action === "set" || action === "save") {
+    const name = getFlag(flags, "--profile") ?? "default";
+    const outPath = getFlag(flags, "--out") ?? getFlag(flags, "--config");
+    const portStr = getFlag(flags, "--port");
+    const cmd = getFlag(flags, "--cmd");
+    const cfg: ProfileConfig = {
+      profile: name,
+      mode: cmd ? "mcp" : "port",
+      prefix: getFlag(flags, "--prefix"),
+      domain: getFlag(flags, "--domain") ?? process.env.CF_DOMAIN ?? DEFAULT_DOMAIN,
+      suffix: getFlag(flags, "--suffix") ?? DEFAULT_SUFFIX,
+      port: portStr ? Number(portStr) : undefined,
+      cmd,
+      basePath: getFlag(flags, "--base-path"),
+      token: getFlag(flags, "--token"),
+      autoAuth: hasFlag(flags, "--auto-auth") ? true : undefined,
+      force: hasFlag(flags, "--force") ? true : undefined,
+      quiet: hasFlag(flags, "--quiet") ? true : undefined,
+    };
+
+    const writtenPath = saveProfile(name, cfg, { outPath });
+    console.log(`Saved profile "${name}" to ${writtenPath}\n`);
+    process.stdout.write(serializeProfileYaml(cfg));
+    return;
+  }
+
+  console.error("Usage: cfpipe config <set|list|show> [options]");
+  process.exit(1);
+}
+
 interface CfpipeConfigFile {
   domain?: string;
   suffix?: string;
@@ -146,7 +218,7 @@ async function cmdUp(rest: string[]): Promise<void> {
       port: svc.port,
       cmd: svc.cmd,
       domain: svc.domain ?? parsed.domain,
-      suffix: svc.suffix ?? parsed.suffix,
+      suffix: svc.suffix ?? parsed.suffix ?? DEFAULT_SUFFIX,
       basePath: svc.basePath,
       token: svc.token,
       autoAuth: svc.autoAuth,
@@ -238,10 +310,13 @@ async function cmdService(rest: string[]): Promise<void> {
 }
 
 async function cmdExpose(): Promise<void> {
+  const profileArg = getFlag(args, "--profile") ?? getFlag(args, "--config");
+  const loaded: ProfileConfig = profileArg ? loadProfile(profileArg) : {};
+
   const positionalPort = args.find((a) => /^\d+$/.test(a));
   const portFlag = getFlag(args, "--port") ?? positionalPort;
-  const cmd = getFlag(args, "--cmd");
-  const port = portFlag !== undefined ? Number(portFlag) : undefined;
+  const cmd = getFlag(args, "--cmd") ?? loaded.cmd;
+  const port = portFlag !== undefined ? Number(portFlag) : loaded.port;
 
   if (port !== undefined && (!Number.isFinite(port) || port <= 0 || port > 65535)) {
     throw new Error(`Invalid port: ${portFlag}`);
@@ -249,17 +324,17 @@ async function cmdExpose(): Promise<void> {
 
   const defaultPrefix = `${hostname().split(".")[0]}-${port ?? "mcp"}`;
   const opts: ExposeOptions = {
-    prefix: getFlag(args, "--prefix") ?? defaultPrefix,
+    prefix: getFlag(args, "--prefix") ?? loaded.prefix ?? defaultPrefix,
     port,
     cmd,
-    domain: getFlag(args, "--domain") ?? process.env.CF_DOMAIN ?? DEFAULT_DOMAIN,
-    suffix: getFlag(args, "--suffix") ?? DEFAULT_SUFFIX,
-    basePath: getFlag(args, "--base-path"),
-    token: getFlag(args, "--token"),
-    autoAuth: hasFlag(args, "--auto-auth"),
+    domain: getFlag(args, "--domain") ?? loaded.domain ?? process.env.CF_DOMAIN ?? DEFAULT_DOMAIN,
+    suffix: getFlag(args, "--suffix") ?? loaded.suffix ?? DEFAULT_SUFFIX,
+    basePath: getFlag(args, "--base-path") ?? loaded.basePath,
+    token: getFlag(args, "--token") ?? loaded.token,
+    autoAuth: hasFlag(args, "--auto-auth") || Boolean(loaded.autoAuth),
     autoRestart: !hasFlag(args, "--no-restart"),
-    force: hasFlag(args, "--force"),
-    quiet: hasFlag(args, "--quiet"),
+    force: hasFlag(args, "--force") || Boolean(loaded.force),
+    quiet: hasFlag(args, "--quiet") || Boolean(loaded.quiet),
   };
 
   const handle = await startTunnel(opts);
@@ -304,6 +379,8 @@ async function main(): Promise<void> {
     case "rm":
     case "remove":
       return cmdRemove(args.slice(1));
+    case "config":
+      return cmdConfig(args.slice(1));
     case "up":
       return cmdUp(args.slice(1));
     case "service":

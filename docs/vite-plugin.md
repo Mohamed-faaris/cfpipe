@@ -12,7 +12,7 @@ export default defineConfig({
     cfpipePlugin({
       prefix: "myapp",        // -> https://myapp-mcp.faaris.tech
       domain: "faaris.tech",  // optional
-      suffix: "-mcp",         // optional (use "" for https://myapp.faaris.tech)
+      suffix: "",             // optional (defaults to none -> https://myapp.faaris.tech)
       quiet: true,            // optional
     }),
   ],
