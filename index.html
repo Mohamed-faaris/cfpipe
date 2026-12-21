@@ -114,7 +114,7 @@
           Publish local ports &amp; <span class="bg-gradient-to-r from-orange-400 to-amber-300 bg-clip-text text-transparent">MCP servers</span> in one command.
         </h1>
         <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-          <code class="font-mono text-orange-300">cfpipe</code> is a Tunnelmole-style monorepo built on <code class="font-mono text-slate-200">cloudflared</code>. Expose any local web port, Vite dev server, or <code class="font-mono text-slate-200">stdio</code> MCP server (like DesktopCommanderMCP) to your own domain with built-in Bearer auth and smart duplicate collision handling.
+          <code class="font-mono text-orange-300">cfpipe</code> is a Tunnelmole-style monorepo built on <code class="font-mono text-slate-200">cloudflared</code>. Expose any local web port, Vite dev server, or <code class="font-mono text-slate-200">stdio</code> MCP server to your own domain with built-in Bearer auth and smart duplicate collision handling.
         </p>
 
         <div class="mt-6 flex flex-wrap items-center gap-3">
@@ -232,8 +232,8 @@
             <div>
               <label for="inp-suffix" class="mb-1 block text-xs font-medium text-slate-300">Suffix</label>
               <select id="inp-suffix" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-sm text-white focus:border-orange-500 focus:outline-none">
-                <option value="-mcp">-mcp (default)</option>
-                <option value="">(none)</option>
+                <option value="" selected>(none — default)</option>
+                <option value="-mcp">-mcp</option>
                 <option value="-dev">-dev</option>
               </select>
             </div>
@@ -245,21 +245,21 @@
 
           <div id="cmd-field">
             <label for="inp-cmd" class="mb-1 block text-xs font-medium text-slate-300">Stdio MCP Command</label>
-            <input id="inp-cmd" type="text" value="npx -y @wonderwhy-er/desktop-commander@latest" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs text-white focus:border-orange-500 focus:outline-none" />
+            <input id="inp-cmd" type="text" value="npx -y @modelcontextprotocol/server-filesystem /workspace" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs text-white focus:border-orange-500 focus:outline-none" />
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label for="inp-auth" class="mb-1 block text-xs font-medium text-slate-300">Bearer Auth</label>
               <select id="inp-auth" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-orange-500 focus:outline-none">
-                <option value="auto">--auto-auth (recommended)</option>
+                <option value="none" selected>None (default)</option>
+                <option value="auto">--auto-auth</option>
                 <option value="custom">Custom --token</option>
-                <option value="none">None (public)</option>
               </select>
             </div>
             <div id="token-field" class="hidden">
               <label for="inp-token" class="mb-1 block text-xs font-medium text-slate-300">Secret Token</label>
-              <input id="inp-token" type="text" value="my-super-secret" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-sm text-white focus:border-orange-500 focus:outline-none" />
+              <input id="inp-token" type="text" value="" placeholder="optional secret token" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-sm text-white focus:border-orange-500 focus:outline-none" />
             </div>
             <div id="os-field" class="hidden">
               <label for="inp-os" class="mb-1 block text-xs font-medium text-slate-300">Service OS</label>
@@ -267,6 +267,28 @@
                 <option value="linux">Linux (systemd --user)</option>
                 <option value="darwin">macOS (launchd)</option>
               </select>
+            </div>
+          </div>
+
+          <!-- Optional Config Profile (config.yaml) -->
+          <div class="space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Profiles (config.yaml — Optional)</span>
+              <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs text-slate-300">
+                <input id="inp-use-profile" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-600 bg-slate-900 accent-orange-500" />
+                <span>Use in CLI</span>
+              </label>
+            </div>
+
+            <div class="flex gap-2">
+              <select id="inp-profile-select" class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-white focus:border-orange-500 focus:outline-none"></select>
+              <button id="btn-load-profile" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-orange-500/60 hover:text-white">Load</button>
+              <button id="btn-delete-profile" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-rose-300 transition hover:border-rose-500/60 hover:text-rose-200">Delete</button>
+            </div>
+
+            <div class="flex gap-2">
+              <input id="inp-profile-name" type="text" value="" placeholder="profile name (e.g. work)" class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-white focus:border-orange-500 focus:outline-none" />
+              <button id="btn-save-profile" type="button" class="rounded-lg bg-orange-500/90 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-orange-400">Save Profile</button>
             </div>
           </div>
         </div>
@@ -278,7 +300,7 @@
               <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
               <span>Resolved Public URL</span>
             </div>
-            <code id="out-url" class="break-all font-mono text-xs font-semibold text-white sm:text-sm">https://laptop-mcp.faaris.tech/mcp</code>
+            <code id="out-url" class="break-all font-mono text-xs font-semibold text-white sm:text-sm">https://laptop.faaris.tech/mcp</code>
           </div>
 
           <div>
@@ -301,6 +323,23 @@
               </button>
             </div>
             <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-sky-200"><code id="out-secondary"></code></pre>
+          </div>
+
+          <div id="out-yaml-wrap">
+            <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+              <span id="out-yaml-label" class="text-xs font-semibold uppercase tracking-wider text-slate-400">config.yaml (Optional Profile)</span>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-download-yaml" type="button" class="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:text-white">
+                  <i data-lucide="download" class="h-3 w-3"></i>
+                  <span>Download</span>
+                </button>
+                <button type="button" data-copy-target="out-yaml" class="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:text-white">
+                  <i data-lucide="copy" class="h-3 w-3"></i>
+                  <span>Copy</span>
+                </button>
+              </div>
+            </div>
+            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-emerald-200"><code id="out-yaml"></code></pre>
           </div>
         </div>
       </div>
@@ -467,23 +506,26 @@ winget install Cloudflare.cloudflared</code></pre>
         highlights: [
           "cfpipe &lt;port&gt; --prefix &lt;word&gt; — instant HTTPS URL on your domain",
           "cfpipe --cmd \"...\" --auto-auth — wraps stdio MCP + Bearer auth + prints MCP JSON",
-          "cfpipe up cfpipe.json — launch multiple ports & MCP servers together",
+          "cfpipe config set / --profile &lt;name&gt; — save & load optional config.yaml profiles",
           "cfpipe ls / rm / doctor / service install — full lifecycle from terminal"
         ],
         snippetLabel: "CLI Quick Examples",
         snippet: `# Check cloudflared & cert.pem
 cfpipe doctor
 
-# Expose local API on port 3000
+# Expose local API on port 3000 (suffix & token default to none)
 cfpipe 3000 --prefix api
 
-# Expose DesktopCommanderMCP with auto Bearer auth
-cfpipe --cmd "npx -y @wonderwhy-er/desktop-commander@latest" \\
-  --prefix laptop --auto-auth
+# Save current settings as an optional config.yaml profile
+cfpipe config set --profile work --prefix api --port 3000 --save
 
-# Keep running across reboots (Linux systemd / macOS launchd)
-cfpipe service install --prefix laptop \\
-  --cmd "npx -y @wonderwhy-er/desktop-commander@latest" --token secret`
+# Load and run from a saved profile or local config.yaml
+cfpipe --profile work
+cfpipe --config ./config.yaml
+
+# Expose a stdio MCP server (add --auto-auth or --token only when needed)
+cfpipe --cmd "npx -y @modelcontextprotocol/server-filesystem /workspace" \\
+  --prefix laptop`
       },
       sdk: {
         name: "cfpipe-sdk",
@@ -578,7 +620,7 @@ export default defineConfig({
     },
     {
       "prefix": "laptop",
-      "cmd": "npx -y @wonderwhy-er/desktop-commander@latest",
+      "cmd": "npx -y @modelcontextprotocol/server-filesystem /workspace",
       "autoAuth": true
     }
   ]
@@ -702,15 +744,105 @@ console.log("Live at:", handle.publicUrl);`
       return (raw || "app").toLowerCase().trim().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "app";
     }
 
+    const PROFILE_STORAGE_KEY = "cfpipe_docs_profiles_v1";
+    const DEFAULT_PROFILES = {
+      "local-api": {
+        mode: "port",
+        prefix: "api",
+        domain: "faaris.tech",
+        suffix: "",
+        port: "3000",
+        cmd: "npx -y @modelcontextprotocol/server-filesystem /workspace",
+        auth: "none",
+        token: "",
+        osTarget: "linux"
+      },
+      "mcp-basic": {
+        mode: "mcp",
+        prefix: "laptop",
+        domain: "faaris.tech",
+        suffix: "",
+        port: "auto",
+        cmd: "npx -y @modelcontextprotocol/server-filesystem /workspace",
+        auth: "none",
+        token: "",
+        osTarget: "linux"
+      }
+    };
+
+    function loadStoredProfiles() {
+      try {
+        const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            return Object.assign({}, DEFAULT_PROFILES, parsed);
+          }
+        }
+      } catch (_) {}
+      return Object.assign({}, DEFAULT_PROFILES);
+    }
+
+    let savedProfiles = loadStoredProfiles();
+
+    function persistProfiles() {
+      try {
+        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(savedProfiles));
+      } catch (_) {}
+    }
+
+    function renderProfileSelect(selectedName) {
+      const sel = document.getElementById("inp-profile-select");
+      const names = Object.keys(savedProfiles);
+      sel.innerHTML = "";
+      names.forEach((name) => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        if (name === selectedName) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function buildConfigYaml(state, profileName) {
+      const lines = [
+        `# Save as config.yaml or ~/.cfpipe/profiles/${profileName || "default"}.yaml`,
+        `profile: ${profileName || "default"}`,
+        `mode: ${state.mode}`,
+        `prefix: ${state.prefix}`,
+        `domain: ${state.domain}`
+      ];
+      if (state.suffix) lines.push(`suffix: "${state.suffix}"`);
+      if (state.mode === "mcp" || state.mode === "service") {
+        lines.push(`cmd: "${state.cmd}"`);
+      }
+      if (state.mode !== "vite" && state.port && state.port !== "auto") {
+        lines.push(`port: ${state.port}`);
+      }
+      if (state.auth === "auto") {
+        lines.push(`autoAuth: true`);
+      } else if (state.auth === "custom" && state.token) {
+        lines.push(`token: "${state.token}"`);
+      }
+      if (state.mode === "service") {
+        lines.push(`serviceOs: ${state.osTarget}`);
+      }
+      return lines.join("\n");
+    }
+
     function updateBuilder() {
       const prefix = sanitize(document.getElementById("inp-prefix").value);
       const domain = (document.getElementById("inp-domain").value || "faaris.tech").trim();
       const suffix = document.getElementById("inp-suffix").value;
       const portRaw = (document.getElementById("inp-port").value || "").trim();
-      const cmd = (document.getElementById("inp-cmd").value || "npx -y @wonderwhy-er/desktop-commander@latest").trim();
+      const cmd = (document.getElementById("inp-cmd").value || "npx -y @modelcontextprotocol/server-filesystem /workspace").trim();
       const auth = document.getElementById("inp-auth").value;
-      const token = (document.getElementById("inp-token").value || "my-super-secret").trim();
+      const token = (document.getElementById("inp-token").value || "").trim();
       const osTarget = document.getElementById("inp-os").value;
+      const useProfile = document.getElementById("inp-use-profile").checked;
+      const typedProfile = sanitize(document.getElementById("inp-profile-name").value || "");
+      const selectedProfile = document.getElementById("inp-profile-select").value || "default";
+      const activeProfile = document.getElementById("inp-profile-name").value.trim() ? typedProfile : selectedProfile;
 
       document.getElementById("cmd-field").classList.toggle("hidden", currentMode !== "mcp" && currentMode !== "service");
       document.getElementById("port-field").classList.toggle("hidden", currentMode === "vite");
@@ -727,37 +859,62 @@ console.log("Live at:", handle.publicUrl);`
       const outPrimary = document.getElementById("out-primary");
       const outSecondary = document.getElementById("out-secondary");
       const secWrap = document.getElementById("out-secondary-wrap");
+      const outYaml = document.getElementById("out-yaml");
+      const outYamlLabel = document.getElementById("out-yaml-label");
 
-      const authFlag = auth === "auto" ? " --auto-auth" : auth === "custom" ? ` --token "${token}"` : "";
-      const suffixFlag = suffix === "-mcp" ? "" : ` --suffix "${suffix}"`;
+      const authFlag = auth === "auto" ? " --auto-auth" : auth === "custom" && token ? ` --token "${token}"` : "";
+      const suffixFlag = suffix ? ` --suffix "${suffix}"` : "";
       const domainFlag = domain === "faaris.tech" ? "" : ` --domain ${domain}`;
       const portFlag = portRaw && portRaw !== "auto" ? ` --port ${portRaw}` : "";
 
       if (currentMode === "mcp") {
-        primaryLabel.textContent = "CLI Command";
-        outPrimary.textContent = `cfpipe --cmd "${cmd}" --prefix ${prefix}${domainFlag}${suffixFlag}${portFlag}${authFlag}`;
+        primaryLabel.textContent = useProfile ? "CLI Command (Using Profile)" : "CLI Command";
+        if (useProfile) {
+          outPrimary.textContent = `# Save profile once
+cfpipe config set --profile ${activeProfile} --cmd "${cmd}" --prefix ${prefix}${domainFlag}${suffixFlag}${portFlag}${authFlag} --save
+
+# Load and run anytime
+cfpipe --profile ${activeProfile}
+# Or load directly from file
+cfpipe --config ./config.yaml`;
+        } else {
+          outPrimary.textContent = `cfpipe --cmd "${cmd}" --prefix ${prefix}${domainFlag}${suffixFlag}${portFlag}${authFlag}`;
+        }
         secWrap.classList.remove("hidden");
         secondaryLabel.textContent = "MCP Client Config (Claude / Cursor)";
         const entry = { type: "http", url };
-        if (auth !== "none") {
-          entry.headers = { Authorization: `Bearer ${auth === "custom" ? token : "<PRINTED_AUTO_TOKEN>"}` };
+        if (auth === "auto") {
+          entry.headers = { Authorization: "Bearer <PRINTED_AUTO_TOKEN>" };
+        } else if (auth === "custom" && token) {
+          entry.headers = { Authorization: `Bearer ${token}` };
         }
         outSecondary.textContent = JSON.stringify({ mcpServers: { [prefix]: entry } }, null, 2);
       } else if (currentMode === "port") {
         const portNum = portRaw && portRaw !== "auto" ? portRaw : "3000";
-        primaryLabel.textContent = "CLI Command";
-        outPrimary.textContent = `cfpipe ${portNum} --prefix ${prefix}${domainFlag}${suffixFlag}${authFlag}`;
+        primaryLabel.textContent = useProfile ? "CLI Command (Using Profile)" : "CLI Command";
+        if (useProfile) {
+          outPrimary.textContent = `# Save profile once
+cfpipe config set --profile ${activeProfile} --port ${portNum} --prefix ${prefix}${domainFlag}${suffixFlag}${authFlag} --save
+
+# Load and run anytime
+cfpipe --profile ${activeProfile}
+# Or load directly from file
+cfpipe --config ./config.yaml`;
+        } else {
+          outPrimary.textContent = `cfpipe ${portNum} --prefix ${prefix}${domainFlag}${suffixFlag}${authFlag}`;
+        }
         secWrap.classList.remove("hidden");
         secondaryLabel.textContent = "Test with curl";
-        const hdr = auth !== "none" ? ` -H "Authorization: Bearer ${auth === "custom" ? token : "<TOKEN>"}"` : "";
+        const hdr = auth === "auto" ? ` -H "Authorization: Bearer <TOKEN>"` : auth === "custom" && token ? ` -H "Authorization: Bearer ${token}"` : "";
         outSecondary.textContent = `curl -i${hdr} ${url}`;
       } else if (currentMode === "vite") {
         primaryLabel.textContent = "vite.config.ts";
         const lines = [
           `      prefix: "${prefix}",`,
           domain !== "faaris.tech" ? `      domain: "${domain}",` : null,
-          suffix !== "-mcp" ? `      suffix: "${suffix}",` : null,
-          auth === "auto" ? `      autoAuth: true,` : auth === "custom" ? `      token: "${token}",` : null,
+          suffix ? `      suffix: "${suffix}",` : null,
+          auth === "auto" ? `      autoAuth: true,` : auth === "custom" && token ? `      token: "${token}",` : null,
+          useProfile ? `      profile: "${activeProfile}",` : null,
         ].filter(Boolean);
         outPrimary.textContent = `import { defineConfig } from "vite";\nimport { cfpipePlugin } from "vite-plugin-cfpipe";\n\nexport default defineConfig({\n  plugins: [\n    cfpipePlugin({\n${lines.join("\n")}\n    }),\n  ],\n});`;
         secWrap.classList.remove("hidden");
@@ -765,17 +922,31 @@ console.log("Live at:", handle.publicUrl);`
         outSecondary.textContent = `npm install -D vite-plugin-cfpipe\nnpm run dev`;
       } else if (currentMode === "service") {
         primaryLabel.textContent = "Install Background Service Command";
-        const svcAuth = auth === "custom" ? ` --token "${token}"` : "";
-        outPrimary.textContent = `cfpipe service install --prefix ${prefix} --cmd "${cmd}"${domainFlag}${suffixFlag}${portFlag}${svcAuth}`;
+        const svcAuth = auth === "custom" && token ? ` --token "${token}"` : "";
+        const profileArg = useProfile ? ` --profile ${activeProfile}` : "";
+        outPrimary.textContent = `cfpipe service install --prefix ${prefix} --cmd "${cmd}"${domainFlag}${suffixFlag}${portFlag}${svcAuth}${profileArg}`;
         secWrap.classList.remove("hidden");
         if (osTarget === "linux") {
           secondaryLabel.textContent = `Generated ~/.config/systemd/user/cfpipe-${prefix}.service`;
-          outSecondary.textContent = `[Unit]\nDescription=cfpipe tunnel (${prefix})\nAfter=network-online.target\n\n[Service]\nType=simple\nExecStart=cfpipe --prefix ${prefix} --cmd "${cmd}"${svcAuth}\nRestart=always\nRestartSec=5\n\n[Install]\nWantedBy=default.target`;
+          outSecondary.textContent = `[Unit]\nDescription=cfpipe tunnel (${prefix})\nAfter=network-online.target\n\n[Service]\nType=simple\nExecStart=cfpipe --prefix ${prefix} --cmd "${cmd}"${svcAuth}${profileArg}\nRestart=always\nRestartSec=5\n\n[Install]\nWantedBy=default.target`;
         } else {
           secondaryLabel.textContent = `Generated ~/Library/LaunchAgents/com.cfpipe.${prefix}.plist`;
           outSecondary.textContent = `<plist version="1.0"><dict>\n  <key>Label</key><string>com.cfpipe.${prefix}</string>\n  <key>RunAtLoad</key><true/>\n  <key>KeepAlive</key><true/>\n</dict></plist>`;
         }
       }
+
+      outYamlLabel.textContent = `config.yaml (Profile: ${activeProfile})`;
+      outYaml.textContent = buildConfigYaml({
+        mode: currentMode,
+        prefix,
+        domain,
+        suffix,
+        port: portRaw,
+        cmd,
+        auth,
+        token,
+        osTarget
+      }, activeProfile);
     }
 
     function runAuthSim(headerVal) {
@@ -803,33 +974,33 @@ console.log("Live at:", handle.publicUrl);`
       const scenario = document.getElementById("sim-scenario").value;
       const log = document.getElementById("collision-log");
       const base = "laptop";
-      const lines = [`$ cfpipe --prefix ${base} --cmd "npx -y @wonderwhy-er/desktop-commander@latest"`];
+      const lines = [`$ cfpipe --prefix ${base} --cmd "npx -y @modelcontextprotocol/server-filesystem /workspace"`];
 
       if (scenario === "free") {
         lines.push(`Checking Cloudflare for tunnel "cfpipe-${base}"...`);
         lines.push(`✓ Status: free — creating tunnel cfpipe-${base}`);
-        lines.push(`✓ Live at: https://${base}-mcp.faaris.tech/mcp`);
+        lines.push(`✓ Live at: https://${base}.faaris.tech/mcp`);
       } else if (scenario === "mine") {
         lines.push(`Checking Cloudflare for tunnel "cfpipe-${base}"...`);
         lines.push(`✓ Found local credentials ~/.cloudflared/a2b7d0dd-...json (status: mine)`);
-        lines.push(`✓ Reusing existing tunnel -> https://${base}-mcp.faaris.tech/mcp`);
+        lines.push(`✓ Reusing existing tunnel -> https://${base}.faaris.tech/mcp`);
       } else if (scenario === "collision-1") {
-        lines.push(`⚠ [cfpipe] "${base}-mcp.faaris.tech" is already in use by another device.`);
+        lines.push(`⚠ [cfpipe] "${base}.faaris.tech" is already in use by another device.`);
         lines.push(`  Tunnel: cfpipe-${base} (ID: 8f3a1c2e-9410-4b12-90ab-112233445566)`);
         lines.push(`  Trying random suffixes (1-digit x3, 2-digit x5, 3-digit x10)...`);
         lines.push(`  [1-digit 1/3] "${base}-4" taken (Tunnel: cfpipe-${base}-4)`);
-        lines.push(`✓ [cfpipe] Using fallback: ${base}-7-mcp.faaris.tech`);
-        lines.push(`✓ Live at: https://${base}-7-mcp.faaris.tech/mcp`);
+        lines.push(`✓ [cfpipe] Using fallback: ${base}-7.faaris.tech`);
+        lines.push(`✓ Live at: https://${base}-7.faaris.tech/mcp`);
       } else if (scenario === "collision-2") {
-        lines.push(`⚠ [cfpipe] "${base}-mcp.faaris.tech" is already in use by another device.`);
+        lines.push(`⚠ [cfpipe] "${base}.faaris.tech" is already in use by another device.`);
         lines.push(`  [1-digit 1/3] "${base}-2" taken`);
         lines.push(`  [1-digit 2/3] "${base}-9" taken`);
         lines.push(`  [1-digit 3/3] "${base}-5" taken`);
         lines.push(`  [2-digit 1/5] "${base}-41" taken`);
-        lines.push(`✓ [cfpipe] Using fallback: ${base}-63-mcp.faaris.tech`);
-        lines.push(`✓ Live at: https://${base}-63-mcp.faaris.tech/mcp`);
+        lines.push(`✓ [cfpipe] Using fallback: ${base}-63.faaris.tech`);
+        lines.push(`✓ Live at: https://${base}-63.faaris.tech/mcp`);
       } else {
-        lines.push(`⚠ [cfpipe] "${base}-mcp.faaris.tech" is already in use by another device.`);
+        lines.push(`⚠ [cfpipe] "${base}.faaris.tech" is already in use by another device.`);
         lines.push(`  Exhausted 1-digit (3/3), 2-digit (5/5), and 3-digit (10/10) retries.`);
         lines.push(`✗ Error: Failed to allocate a free prefix for "${base}" after all retry stages.`);
         lines.push(`  Tip: Pick another --prefix or pass --force to intentionally overwrite DNS.`);
@@ -887,10 +1058,88 @@ console.log("Live at:", handle.publicUrl);`
     });
 
     // Builder inputs
-    ["inp-prefix", "inp-domain", "inp-suffix", "inp-port", "inp-cmd", "inp-auth", "inp-token", "inp-os"].forEach((id) => {
+    ["inp-prefix", "inp-domain", "inp-suffix", "inp-port", "inp-cmd", "inp-auth", "inp-token", "inp-os", "inp-use-profile", "inp-profile-name", "inp-profile-select"].forEach((id) => {
       const el = document.getElementById(id);
       el.addEventListener("input", updateBuilder);
       el.addEventListener("change", updateBuilder);
+    });
+
+    // Save profile
+    document.getElementById("btn-save-profile").addEventListener("click", () => {
+      const rawName = document.getElementById("inp-profile-name").value.trim() || document.getElementById("inp-profile-select").value || "default";
+      const name = sanitize(rawName);
+      savedProfiles[name] = {
+        mode: currentMode,
+        prefix: document.getElementById("inp-prefix").value,
+        domain: document.getElementById("inp-domain").value,
+        suffix: document.getElementById("inp-suffix").value,
+        port: document.getElementById("inp-port").value,
+        cmd: document.getElementById("inp-cmd").value,
+        auth: document.getElementById("inp-auth").value,
+        token: document.getElementById("inp-token").value,
+        osTarget: document.getElementById("inp-os").value
+      };
+      persistProfiles();
+      renderProfileSelect(name);
+      document.getElementById("inp-profile-name").value = name;
+      updateBuilder();
+      showToast(`Saved profile "${name}"`);
+    });
+
+    // Load profile
+    document.getElementById("btn-load-profile").addEventListener("click", () => {
+      const name = document.getElementById("inp-profile-select").value;
+      const p = savedProfiles[name];
+      if (!p) return;
+      currentMode = p.mode || "mcp";
+      document.querySelectorAll(".mode-btn").forEach((b) => {
+        const isMatch = b.getAttribute("data-mode") === currentMode;
+        b.classList.toggle("pill-active", isMatch);
+        b.classList.toggle("bg-slate-900", !isMatch);
+        b.classList.toggle("text-slate-300", !isMatch);
+      });
+      document.getElementById("inp-prefix").value = p.prefix || "laptop";
+      document.getElementById("inp-domain").value = p.domain || "faaris.tech";
+      document.getElementById("inp-suffix").value = p.suffix || "";
+      document.getElementById("inp-port").value = p.port || "auto";
+      document.getElementById("inp-cmd").value = p.cmd || "npx -y @modelcontextprotocol/server-filesystem /workspace";
+      document.getElementById("inp-auth").value = p.auth || "none";
+      document.getElementById("inp-token").value = p.token || "";
+      document.getElementById("inp-os").value = p.osTarget || "linux";
+      document.getElementById("inp-profile-name").value = name;
+      updateBuilder();
+      showToast(`Loaded profile "${name}"`);
+    });
+
+    // Delete profile
+    document.getElementById("btn-delete-profile").addEventListener("click", () => {
+      const name = document.getElementById("inp-profile-select").value;
+      if (Object.keys(savedProfiles).length <= 1) {
+        showToast("Keep at least one profile");
+        return;
+      }
+      delete savedProfiles[name];
+      persistProfiles();
+      const first = Object.keys(savedProfiles)[0];
+      renderProfileSelect(first);
+      document.getElementById("inp-profile-name").value = "";
+      updateBuilder();
+      showToast(`Deleted profile "${name}"`);
+    });
+
+    // Download config.yaml
+    document.getElementById("btn-download-yaml").addEventListener("click", () => {
+      const yamlText = document.getElementById("out-yaml").textContent || "";
+      const blob = new Blob([yamlText + "\n"], { type: "text/yaml;charset=utf-8" });
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = "config.yaml";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(blobUrl);
+      showToast("Downloaded config.yaml");
     });
 
     // Auth proxy sim buttons
@@ -907,6 +1156,7 @@ console.log("Live at:", handle.publicUrl);`
     });
 
     // Initial render
+    renderProfileSelect("mcp-basic");
     renderPackage("cli");
     renderDemo("vite");
     updateBuilder();
