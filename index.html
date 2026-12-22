@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cfpipe — Quick Local HTTPS Tunnels &amp; Path-Based Routing on Your Own Domain</title>
-  <meta name="description" content="Expose local ports, frontend dev servers, and stdio MCP tools on your own domain in one command. Flat config.yaml, path-based routing, collision protection, and zero manual config drift." />
+  <title>cfpipe — Your Local Server, Live on Your Own Domain in Seconds</title>
+  <meta name="description" content="Share local ports, Vite dev servers, and stdio MCP tools on your own domain in one command. Flat config.yaml, path-based routing, and automatic collision protection." />
   <meta name="theme-color" content="#0a0a0a" />
   <link rel="canonical" href="https://mohamed-faaris.github.io/cfpipe/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="cfpipe" />
   <meta property="og:url" content="https://mohamed-faaris.github.io/cfpipe/" />
-  <meta property="og:title" content="cfpipe — Quick Local HTTPS Tunnels &amp; Path-Based Routing" />
-  <meta property="og:description" content="Test and share local servers on your own domain in one command. Includes flat config.yaml, path-based routing, collision retries, and optional Bearer auth." />
+  <meta property="og:title" content="cfpipe — Your Local Server, Live in Seconds" />
+  <meta property="og:description" content="Share local servers on your own domain in one command—with flat config.yaml, same-origin path routing, collision retries, and optional Bearer auth." />
   <meta property="og:image" content="https://mohamed-faaris.github.io/cfpipe/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="cfpipe — Test and share localhost in one command" />
+  <meta property="og:image:alt" content="cfpipe — Your local server, live in seconds" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="cfpipe — Quick Local HTTPS Tunnels &amp; Path-Based Routing" />
-  <meta name="twitter:description" content="Test and share local servers on your own domain in one command. Flat config.yaml, path-based routing, and automatic collision retries." />
+  <meta name="twitter:title" content="cfpipe — Your Local Server, Live in Seconds" />
+  <meta name="twitter:description" content="Share local servers on your own domain in one command—with flat config.yaml, same-origin path routing, and automatic collision retries." />
   <meta name="twitter:image" content="https://mohamed-faaris.github.io/cfpipe/og-image.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%2264%22%20y2%3D%2264%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20stop-color%3D%22%23FB923C%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23EA580C%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22/%3E%3Crect%20x%3D%2217%22%20y%3D%2216%22%20width%3D%227%22%20height%3D%2232%22%20rx%3D%223.5%22%20fill%3D%22%23090C12%22/%3E%3Cpath%20d%3D%22M32%2019L47%2032L32%2045%22%20stroke%3D%22%23090C12%22%20stroke-width%3D%227.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" sizes="180x180" href="https://mohamed-faaris.github.io/cfpipe/apple-touch-icon.png" />
@@ -30,7 +30,7 @@
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Linux, macOS, Windows",
     "softwareVersion": "0.3.1",
-    "description": "Developer tool for quick local testing, path-based routing, and stable HTTPS tunnels on your own domain.",
+    "description": "Lightweight developer tool for stable local HTTPS tunnels, same-origin path routing, and flat YAML configuration on your own domain.",
     "url": "https://mohamed-faaris.github.io/cfpipe/",
     "codeRepository": "https://github.com/Mohamed-faaris/cfpipe",
     "license": "https://opensource.org/licenses/MIT",
@@ -233,10 +233,10 @@
           <div class="relative z-10 text-center">
             <div class="mx-auto inline-flex items-center gap-1.5 border border-[#2a2a2a] bg-[#141414]/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#a3a3a3]">
               <i data-lucide="clock" class="h-3 w-3 text-amber-400"></i>
-              <span>Local Dev Friction</span>
+              <span>The Old Way</span>
             </div>
             <h1 class="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              Testing localhost<br />the hard way
+              Fragile links &amp;<br />manual config
             </h1>
           </div>
 
@@ -245,16 +245,16 @@
             <div class="border border-[#262626] bg-[#121212]/95 px-3.5 py-2.5 text-xs">
               <div class="flex items-center gap-2">
                 <span class="rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-400">URL</span>
-                <span class="font-medium text-neutral-200">Random temporary links</span>
+                <span class="font-medium text-neutral-200">Links that break on restart</span>
               </div>
-              <p class="mt-1 font-mono text-[11px] text-[#737373]">Every restart generates a new link, breaking saved webhooks and callbacks.</p>
+              <p class="mt-1 font-mono text-[11px] text-[#737373]">Every restart hands out a new URL, forcing you to update webhooks and client settings again.</p>
             </div>
             <div class="ml-4 border border-[#262626] bg-[#121212]/95 px-3.5 py-2.5 text-xs">
               <div class="flex items-center gap-2">
                 <span class="rounded bg-rose-500/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-rose-400">CFG</span>
-                <span class="font-medium text-neutral-200">Manual YAML &amp; DNS wiring</span>
+                <span class="font-medium text-neutral-200">Hand-wired ingress &amp; DNS</span>
               </div>
-              <p class="mt-1 font-mono text-[11px] text-[#737373]">Hand-editing ingress files and DNS records just to test a local port.</p>
+              <p class="mt-1 font-mono text-[11px] text-[#737373]">Editing tunnel files and DNS records by hand slows down even a quick local preview.</p>
             </div>
           </div>
         </div>
@@ -263,15 +263,15 @@
         <div class="relative flex min-h-[340px] flex-col items-center justify-between bg-[#ff5d1f] p-7 text-center sm:p-10">
           <div class="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dotted border-white/35"></div>
           <div class="relative z-10">
-            <span class="inline-block rounded-full border border-white/30 bg-white/10 px-3 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white/90">Dev Tool · Quick Access &amp; Config</span>
+            <span class="inline-block rounded-full border border-white/30 bg-white/10 px-3 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white/90">Quick Local Access · One Config</span>
             <h2 class="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              Test &amp; share<br />in one command
+              Your local server,<br />live in seconds
             </h2>
           </div>
 
           <div class="relative z-10 my-6 flex items-center gap-2 rounded-lg border border-white/35 bg-white/15 px-4 py-2.5 font-mono text-xs font-medium text-white backdrop-blur-sm sm:text-sm">
             <i data-lucide="check" class="h-4 w-4 text-white"></i>
-            <span>Ready to test at https://demo.example.com</span>
+            <span>Live at https://demo.example.com</span>
           </div>
 
           <div class="relative z-10 flex w-full max-w-md flex-col items-center gap-2.5 sm:flex-row sm:justify-center">
@@ -290,8 +290,8 @@
       <!-- Section 2: Segmented Pill Switcher (Packages) -->
       <section id="packages" class="mt-20">
         <div class="text-center">
-          <h2 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Single core, three entry points</h2>
-          <p class="mt-2 text-sm text-[#8a8a8a]">One shared engine powers the CLI, TypeScript SDK, and Vite plugin—with zero hardcoded domains, suffixes, or tokens.</p>
+          <h2 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">One core, three ways to run</h2>
+          <p class="mt-2 text-sm text-[#8a8a8a]">A single engine drives the CLI, TypeScript SDK, and Vite plugin—with no hardcoded domains, suffixes, or tokens.</p>
 
           <!-- Pill Bar -->
           <div class="mt-7 inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-[#242424] bg-[#111111] p-1">
@@ -343,27 +343,27 @@
             <div class="border-b border-[#222] p-6 sm:p-8 md:border-b-0 md:border-r">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <h3 class="text-xl font-semibold text-white">Zero-Flag Default</h3>
-                  <p class="mt-0.5 text-xs text-[#8a8a8a]">Works out of the box with no suffix, token, or config file required.</p>
+                  <h3 class="text-xl font-semibold text-white">Ready Out of the Box</h3>
+                  <p class="mt-0.5 text-xs text-[#8a8a8a]">Start tunneling right away with no config file, suffix, or token required.</p>
                 </div>
                 <a href="#playground" data-jump-view="playground" class="rounded-full border border-[#2a2a2a] bg-[#141414] px-3 py-1 text-xs text-[#cfcfcf] transition hover:border-[#444] hover:text-white">Try it</a>
               </div>
               <div class="mt-5 grid grid-cols-2 gap-3 border border-[#1f1f1f] bg-[#0a0a0a] p-4">
                 <div class="border border-[#1d1d1d] bg-[#101010] p-3">
-                  <div class="font-mono text-sm font-semibold text-white">""</div>
-                  <div class="mt-0.5 text-[11px] text-[#737373]">/ default suffix</div>
+                  <div class="font-mono text-sm font-semibold text-white">Clean</div>
+                  <div class="mt-0.5 text-[11px] text-[#737373]">No forced suffix</div>
                 </div>
                 <div class="border border-[#1d1d1d] bg-[#101010] p-3">
-                  <div class="font-mono text-sm font-semibold text-white">none</div>
-                  <div class="mt-0.5 text-[11px] text-[#737373]">/ default Bearer token</div>
+                  <div class="font-mono text-sm font-semibold text-white">Open</div>
+                  <div class="mt-0.5 text-[11px] text-[#737373]">Optional Bearer auth</div>
                 </div>
                 <div class="border border-[#1d1d1d] bg-[#101010] p-3">
-                  <div class="font-mono text-sm font-semibold text-white">18 tries</div>
-                  <div class="mt-0.5 text-[11px] text-[#737373]">/ collision fallback</div>
+                  <div class="font-mono text-sm font-semibold text-white">Safe</div>
+                  <div class="mt-0.5 text-[11px] text-[#737373]">Auto collision retries</div>
                 </div>
                 <div class="border border-[#1d1d1d] bg-[#101010] p-3">
                   <div class="font-mono text-sm font-semibold text-white">Isolated</div>
-                  <div class="mt-0.5 text-[11px] text-[#737373]">/ per-tunnel config</div>
+                  <div class="mt-0.5 text-[11px] text-[#737373]">Per-tunnel config file</div>
                 </div>
               </div>
             </div>
@@ -372,19 +372,19 @@
             <div class="p-6 sm:p-8">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <h3 class="text-xl font-semibold text-[#ff5d1f]">Flat config.yaml &amp; Init</h3>
-                  <p class="mt-0.5 text-xs text-[#ff5d1f]/80">Save your domain, path routes, retry counts, and optional constant token once.</p>
+                  <h3 class="text-xl font-semibold text-[#ff5d1f]">One Flat config.yaml</h3>
+                  <p class="mt-0.5 text-xs text-[#ff5d1f]/80">Save your domain, path routes, retry limits, and optional token once.</p>
                 </div>
                 <a href="#docs" data-jump-view="docs" class="rounded-full border border-[#2a2a2a] bg-[#141414] px-3 py-1 text-xs text-[#cfcfcf] transition hover:border-[#444] hover:text-white">See docs</a>
               </div>
               <div class="mt-5 space-y-3 border border-[#ff5d1f]/35 bg-[#ff5d1f]/[0.06] p-4">
                 <div class="border border-[#ff5d1f]/25 bg-[#1c100a]/80 p-3">
                   <div class="font-mono text-xs font-semibold text-[#ff8757]">cfpipe init</div>
-                  <div class="mt-0.5 text-[11px] text-[#c27858]">/ detects cloudflared, cert.pem &amp; existing domains into config.yaml</div>
+                  <div class="mt-0.5 text-[11px] text-[#c27858]">Detects your local setup and writes a clean config.yaml automatically.</div>
                 </div>
                 <div class="border border-[#ff5d1f]/25 bg-[#1c100a]/80 p-3">
                   <div class="font-mono text-xs font-semibold text-[#ff8757]">cfpipe config set token &lt;secret&gt;</div>
-                  <div class="mt-0.5 text-[11px] text-[#c27858]">/ optional constant Bearer token reused across restarts (or --auto-auth)</div>
+                  <div class="mt-0.5 text-[11px] text-[#c27858]">Keep one steady Bearer token across restarts, or pass --auto-auth for per-run keys.</div>
                 </div>
               </div>
             </div>
@@ -395,18 +395,18 @@
       <!-- Section 3: Architecture Callouts + 3-Col Feature Grid -->
       <section id="features" class="mt-20">
         <div class="text-center">
-          <h2 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Built for quick testing &amp; sharing</h2>
-          <p class="mt-2 text-sm text-[#8a8a8a]">Designed for fast local previews, webhook debugging, and clean team sharing—without the overhead of a production deployment stack.</p>
+          <h2 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Built for fast local workflows</h2>
+          <p class="mt-2 text-sm text-[#8a8a8a]">Preview apps on your phone, debug live webhooks, and share work in progress—without the overhead of a production deployment stack.</p>
         </div>
 
         <div class="mt-8 grid gap-4 md:grid-cols-2">
           <div class="bracket-box p-5">
-            <div class="font-mono text-xs font-semibold text-[#ff5d1f]">Zero Config Collisions</div>
-            <p class="mt-1.5 text-xs leading-relaxed text-[#cfcfcf]">Every tunnel writes its own isolated file under <code class="font-mono text-white">~/.cfpipe/configs/</code> and passes <code class="font-mono text-white">--config</code> explicitly, leaving your existing <code class="font-mono text-white">~/.cloudflared/config.yml</code> untouched.</p>
+            <div class="font-mono text-xs font-semibold text-[#ff5d1f]">Isolated Per-Tunnel Configs</div>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#cfcfcf]">Each tunnel writes its own file under <code class="font-mono text-white">~/.cfpipe/configs/</code> and passes <code class="font-mono text-white">--config</code> directly, keeping your existing <code class="font-mono text-white">~/.cloudflared/config.yml</code> untouched.</p>
           </div>
           <div class="bracket-box p-5">
-            <div class="font-mono text-xs font-semibold text-[#ff5d1f]">1-Digit → 2-Digit → 3-Digit Guard</div>
-            <p class="mt-1.5 text-xs leading-relaxed text-[#cfcfcf]">When another machine already owns a subdomain, <code class="font-mono text-white">cfpipe</code> detects missing local credentials and automatically retries unique numeric suffixes without hijacking active routes.</p>
+            <div class="font-mono text-xs font-semibold text-[#ff5d1f]">Smart Subdomain Collision Guard</div>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#cfcfcf]">If another machine already owns a subdomain, <code class="font-mono text-white">cfpipe</code> spots the missing local credentials and picks a free fallback instead of overwriting active routes.</p>
           </div>
         </div>
 
@@ -414,17 +414,17 @@
           <div class="p-6">
             <i data-lucide="globe" class="h-4 w-4 text-[#a3a3a3]"></i>
             <h3 class="mt-3 text-sm font-semibold text-white">Path-based routing on one URL</h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Route <code class="font-mono text-neutral-300">/api/*</code> to port 8000 and <code class="font-mono text-neutral-300">/*</code> to port 5173 under a single subdomain so cookies, CORS, and OAuth callbacks stay same-origin.</p>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Send <code class="font-mono text-neutral-300">/api/*</code> to port 8000 and <code class="font-mono text-neutral-300">/*</code> to port 5173 under one subdomain so cookies, CORS, and OAuth callbacks stay same-origin.</p>
           </div>
           <div class="p-6">
             <i data-lucide="radio" class="h-4 w-4 text-[#a3a3a3]"></i>
-            <h3 class="mt-3 text-sm font-semibold text-white">Local ports, Vite &amp; stdio MCP</h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Expose any local HTTP port, hook into <code class="font-mono text-neutral-300">vite.config.ts</code> automatically, or pass <code class="font-mono text-neutral-300">--cmd</code> to bridge a stdio MCP server to Streamable HTTP.</p>
+            <h3 class="mt-3 text-sm font-semibold text-white">HTTP ports, Vite &amp; stdio MCP</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Expose any local port, auto-start tunnels alongside your Vite dev server, or pass <code class="font-mono text-neutral-300">--cmd</code> to bridge a stdio MCP server to Streamable HTTP.</p>
           </div>
           <div class="p-6">
             <i data-lucide="shield-check" class="h-4 w-4 text-[#a3a3a3]"></i>
-            <h3 class="mt-3 text-sm font-semibold text-white">Diagnostics, services &amp; updates</h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Catch setup issues early with <code class="font-mono text-neutral-300">cfpipe doctor</code>, register background services on Linux or macOS, and get quiet update notices when new versions ship.</p>
+            <h3 class="mt-3 text-sm font-semibold text-white">Preflight checks, services &amp; updates</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Verify your setup with <code class="font-mono text-neutral-300">cfpipe doctor</code>, register background services on Linux or macOS, and get quiet alerts when a newer CLI version ships.</p>
           </div>
         </div>
       </section>
@@ -432,8 +432,8 @@
       <!-- Section 4: One-Time Setup & Preflight -->
       <section id="setup" class="mt-20">
         <div class="mb-6">
-          <h2 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">One-Time Setup &amp; Preflight</h2>
-          <p class="mt-1 text-sm text-[#8a8a8a]">Install <code class="font-mono text-neutral-300">cloudflared</code> once per machine, authorize your domain, and verify your environment.</p>
+          <h2 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Setup in Three Quick Steps</h2>
+          <p class="mt-1 text-sm text-[#8a8a8a]">Install the tunnel daemon once, authorize your domain, and confirm your machine is ready.</p>
         </div>
 
         <div class="arch-box arch-corners-b grid divide-y divide-[#222] bg-[#0c0c0c] md:grid-cols-3 md:divide-x md:divide-y-0">
@@ -441,7 +441,7 @@
             <div>
               <div class="font-mono text-xs text-[#ff5d1f]">01 / INSTALL</div>
               <h3 class="mt-2 text-sm font-semibold text-white">Install cloudflared</h3>
-              <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Required once per machine. Follow Cloudflare's official installation guide for your OS:</p>
+              <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Install the official binary once per machine using the guide for your operating system.</p>
             </div>
             <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center justify-center gap-1.5 border border-[#ff5d1f]/40 bg-[#ff5d1f]/10 px-3 py-2 font-mono text-xs font-medium text-[#ff8757] transition hover:bg-[#ff5d1f]/20 hover:text-white">
               <i data-lucide="external-link" class="h-3.5 w-3.5"></i>
@@ -451,9 +451,9 @@
 
           <div class="flex flex-col justify-between p-6">
             <div>
-              <div class="font-mono text-xs text-[#ff5d1f]">02 / LOGIN</div>
-              <h3 class="mt-2 text-sm font-semibold text-white">Authorize Domain Once</h3>
-              <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Stores <code class="font-mono text-neutral-300">~/.cloudflared/cert.pem</code> locally so tunnels and DNS records can be created from your terminal.</p>
+              <div class="font-mono text-xs text-[#ff5d1f]">02 / AUTHORIZE</div>
+              <h3 class="mt-2 text-sm font-semibold text-white">Connect Your Domain</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Saves <code class="font-mono text-neutral-300">~/.cloudflared/cert.pem</code> locally so cfpipe can create tunnels and DNS records from your terminal.</p>
             </div>
             <div class="mt-4 flex items-center justify-between border border-[#222] bg-[#080808] px-3 py-2 font-mono text-xs">
               <code id="setup-login-cmd" class="text-[#ededed]">cloudflared tunnel login</code>
@@ -463,9 +463,9 @@
 
           <div class="flex flex-col justify-between p-6">
             <div>
-              <div class="font-mono text-xs text-[#ff5d1f]">03 / VERIFY</div>
-              <h3 class="mt-2 text-sm font-semibold text-white">Run Preflight Doctor</h3>
-              <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Checks Node.js 18+, <code class="font-mono text-neutral-300">cloudflared</code>, and your local certificate before you start a tunnel.</p>
+              <div class="font-mono text-xs text-[#ff5d1f]">03 / CHECK</div>
+              <h3 class="mt-2 text-sm font-semibold text-white">Verify Your Setup</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Confirms Node.js 18+, <code class="font-mono text-neutral-300">cloudflared</code>, and your local certificate are ready to go.</p>
             </div>
             <div class="mt-4 flex items-center justify-between border border-[#222] bg-[#080808] px-3 py-2 font-mono text-xs">
               <code id="setup-doctor-cmd" class="text-emerald-400">cfpipe doctor</code>
@@ -544,8 +544,8 @@
       <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div class="font-mono text-xs uppercase tracking-wider text-[#ff5d1f]">Interactive Workbench</div>
-          <h2 class="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">Command, Config &amp; Collision Playground</h2>
-          <p class="mt-1 text-sm text-[#8a8a8a]">Build CLI commands, generate a flat <code class="font-mono text-neutral-300">config.yaml</code>, and preview collision retries or Bearer auth responses live.</p>
+          <h2 class="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">Command, Config &amp; Simulator Workbench</h2>
+          <p class="mt-1 text-sm text-[#8a8a8a]">Compose CLI commands, generate a ready-to-use <code class="font-mono text-neutral-300">config.yaml</code>, and preview how collision retries and Bearer auth behave.</p>
         </div>
       </div>
 
@@ -708,7 +708,7 @@
               <button id="run-collision-sim" type="button" class="rounded bg-[#ff5d1f] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#ff733d]">Run</button>
             </div>
           </div>
-          <pre class="mt-4 h-44 overflow-auto border border-[#1f1f1f] bg-[#080808] p-3.5 font-mono text-[11px] leading-relaxed text-[#cfcfcf]"><code id="collision-log">Select a scenario and press Run.</code></pre>
+          <pre class="mt-4 h-44 overflow-auto border border-[#1f1f1f] bg-[#080808] p-3.5 font-mono text-[11px] leading-relaxed text-[#cfcfcf]"><code id="collision-log">Pick a scenario and click Run to preview collision handling.</code></pre>
         </div>
 
         <!-- Bearer Auth Proxy -->
@@ -765,7 +765,7 @@
         name: "cfpipe-cli",
         badge: "Entry 1 · Binary: cfpipe",
         install: "npm install -g cfpipe-cli",
-        desc: "Command-line entry point over the shared cfpipe core. Run `cfpipe init` to auto-detect your setup, route multiple local paths under one subdomain, and get quiet update notices.",
+        desc: "The everyday command-line interface for cfpipe. Auto-detect your machine with `cfpipe init`, route multiple local services under one URL, and get quiet update alerts.",
         bullets: [
           "cfpipe init — interactive setup with auto-detected machine defaults",
           "cfpipe <port> --prefix <word> — instant HTTPS at https://<word>.<domain>",
@@ -788,7 +788,7 @@ cfpipe config set retries.collision 5`
         name: "cfpipe-sdk",
         badge: "Entry 2 · Programmatic API",
         install: "npm install cfpipe-sdk",
-        desc: "Programmatic TypeScript entry point re-exporting the single cfpipe core: flat config.yaml loader, retry engine, isolated per-tunnel cloudflared configs, and optional Bearer proxy.",
+        desc: "Zero-dependency TypeScript SDK exposing the full cfpipe core: flat YAML config loader, path-based routing, collision retries, and optional Bearer auth.",
         bullets: [
           "startTunnel() — async tunnel runner with retries, PID lock & clean stop()",
           "loadConfig() / saveConfig() / detectDefaults() — zero-dep flat YAML config",
@@ -815,7 +815,7 @@ console.log("Live:", handle.publicUrl);`
         name: "vite-plugin-cfpipe",
         badge: "Entry 3 · Vite 5 / 6 / 7",
         install: "npm install -D vite-plugin-cfpipe",
-        desc: "Thin Vite dev-server entry point backed by the same cfpipe core. Inherits your flat config.yaml defaults and tears down cleanly when Vite exits.",
+        desc: "Lightweight Vite plugin powered by the same cfpipe core. Automatically opens a tunnel when your dev server starts and shuts it down cleanly on exit.",
         bullets: [
           "Starts automatically when Vite's HTTP server begins listening",
           "Inherits domain, suffix, retries & optional constant token from config.yaml",
@@ -851,7 +851,7 @@ export default defineConfig({
         markdown: `# Installation & Login\n\n1. Install cloudflared from https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/\n2. Run \`cloudflared tunnel login\` once per machine.\n3. Install CLI: \`npm install -g cfpipe-cli\`\n4. Run \`cfpipe init\` to auto-detect defaults into \`~/.cfpipe/config.yaml\`.`,
         html: `
           <h1 class="text-2xl font-semibold tracking-tight text-white">Installation &amp; Login</h1>
-          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Install <code class="rounded border border-[#262626] bg-[#141414] px-1.5 py-0.5 font-mono text-xs text-white">cloudflared</code> from Cloudflare's official guide, authorize your domain once, and run <code class="font-mono text-white">cfpipe init</code> to pre-fill your flat <code class="font-mono text-neutral-200">config.yaml</code>.</p>
+          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Install <code class="rounded border border-[#262626] bg-[#141414] px-1.5 py-0.5 font-mono text-xs text-white">cloudflared</code> once per machine, authorize your domain, and run <code class="font-mono text-white">cfpipe init</code> to generate a clean <code class="font-mono text-neutral-200">config.yaml</code>.</p>
 
           <h2 id="sec-prereq" class="mt-8 text-lg font-semibold text-white">Prerequisites</h2>
           <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">You need Node.js 18+ and the official <code class="font-mono text-neutral-200">cloudflared</code> binary:</p>
@@ -863,7 +863,7 @@ export default defineConfig({
           </div>
 
           <h2 id="sec-login" class="mt-10 text-lg font-semibold text-white">Authorize Domain Once</h2>
-          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Saves <code class="rounded border border-[#262626] bg-[#141414] px-1.5 py-0.5 font-mono text-xs text-white">~/.cloudflared/cert.pem</code> locally so <code class="font-mono text-neutral-200">cfpipe</code> can manage tunnels and DNS automatically.</p>
+          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Stores <code class="rounded border border-[#262626] bg-[#141414] px-1.5 py-0.5 font-mono text-xs text-white">~/.cloudflared/cert.pem</code> on your machine so <code class="font-mono text-neutral-200">cfpipe</code> can create tunnels and DNS records automatically.</p>
           <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
             <div class="flex items-center justify-between border-b border-[#1f1f1f] px-4 py-2 font-mono text-[11px] text-[#8a8a8a]">
               <span class="border-b-2 border-white pb-1 text-white">Terminal</span>
@@ -905,10 +905,10 @@ export default defineConfig({
         markdown: `# Init & config.yaml\n\nNo profiles and no hardcoded defaults. Run \`cfpipe init\` to auto-detect local setup and write a single flat \`~/.cfpipe/config.yaml\` (or \`./cfpipe.yaml\`).`,
         html: `
           <h1 class="text-2xl font-semibold tracking-tight text-white">Init &amp; <code class="font-mono text-[#ff5d1f]">config.yaml</code></h1>
-          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">No profiles and zero hardcoded values. A single optional flat <code class="font-mono text-neutral-200">~/.cfpipe/config.yaml</code> (or project-local <code class="font-mono text-neutral-200">./cfpipe.yaml</code>) stores your default domain, custom suffix, retry counts, and optional constant Bearer token.</p>
+          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Keep everything in one flat <code class="font-mono text-neutral-200">~/.cfpipe/config.yaml</code> (or a project-local <code class="font-mono text-neutral-200">./cfpipe.yaml</code>). Store your default domain, path routes, retry limits, and optional constant Bearer token—no profiles or hardcoded defaults.</p>
 
           <h2 id="sec-init-wizard" class="mt-8 text-lg font-semibold text-white">Auto-Detecting Init</h2>
-          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]"><code class="font-mono text-white">cfpipe init</code> inspects your machine first—detecting <code class="font-mono text-neutral-200">cloudflared</code>, <code class="font-mono text-neutral-200">~/.cloudflared/cert.pem</code>, existing domains in <code class="font-mono text-neutral-200">~/.cloudflared/*.yml</code>, <code class="font-mono text-neutral-200">CFPIPE_*</code> env vars, and any existing config—and pre-fills each prompt so you can press Enter to accept.</p>
+          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]"><code class="font-mono text-white">cfpipe init</code> scans your machine for <code class="font-mono text-neutral-200">cloudflared</code>, <code class="font-mono text-neutral-200">cert.pem</code>, existing tunnel domains, and <code class="font-mono text-neutral-200">CFPIPE_*</code> variables, pre-filling every prompt so you can press Enter to confirm.</p>
 
           <h2 id="sec-schema" class="mt-10 text-lg font-semibold text-white">Flat config.yaml Schema</h2>
           <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
@@ -968,7 +968,7 @@ cfpipe config unset token</code></pre>
         markdown: `# cfpipe-cli\n\n\`cfpipe init\`\n\`cfpipe <port> --prefix <word>\`\n\`cfpipe --cmd "<stdio MCP>" --prefix <word>\`\n\`cfpipe config set/show/unset\``,
         html: `
           <h1 class="text-2xl font-semibold tracking-tight text-white">cfpipe-cli Reference</h1>
-          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Entry point 1 over the single <code class="font-mono text-white">cfpipe</code> core (binary: <code class="font-mono text-[#ff5d1f]">cfpipe</code>).</p>
+          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Command-line interface for the shared <code class="font-mono text-white">cfpipe</code> core (binary: <code class="font-mono text-[#ff5d1f]">cfpipe</code>). Includes a non-blocking update notifier that checks once every 24 hours (disable with <code class="font-mono text-neutral-200">CFPIPE_NO_UPDATE_NOTIFIER=1</code>).</p>
           <h2 id="sec-cli-usage" class="mt-8 text-lg font-semibold text-white">Commands</h2>
           <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
             <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#e5e5e5]"><code id="doc-code-cli-ref">cfpipe init
@@ -1010,7 +1010,7 @@ cfpipe doctor</code></pre>
         markdown: `# cfpipe-sdk\n\nProgrammatic entry point over the single cfpipe core exposing \`startTunnel\`, \`loadConfig\`, \`saveConfig\`, \`detectDefaults\`, and \`startAuthProxy\`.`,
         html: `
           <h1 class="text-2xl font-semibold tracking-tight text-white">cfpipe-sdk Reference</h1>
-          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Entry point 2 — zero-dependency ESM + TypeScript API over the single <code class="font-mono text-white">cfpipe</code> core.</p>
+          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Zero-dependency ESM and TypeScript API for starting tunnels, loading flat YAML configs, resolving path routes, and running preflight checks from code.</p>
           <h2 id="sec-sdk-api" class="mt-8 text-lg font-semibold text-white">Core Functions</h2>
           <ul class="mt-3 space-y-2 text-sm text-[#a3a3a3]">
             <li><code class="font-mono text-white">startTunnel(options)</code> — Resolves flat config + overrides, applies retry policy, starts optional Bearer proxy, returns <code class="font-mono text-neutral-300">{ publicUrl, port, authToken, stop() }</code>.</li>
@@ -1037,7 +1037,7 @@ console.log(handle.publicUrl);</code></pre>
         markdown: `# vite-plugin-cfpipe\n\nAdd \`cfpipePlugin({ prefix: "myapp", domain: "example.com" })\` to \`vite.config.ts\`.`,
         html: `
           <h1 class="text-2xl font-semibold tracking-tight text-white">vite-plugin-cfpipe</h1>
-          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Entry point 3 — thin Vite wrapper over the shared <code class="font-mono text-white">cfpipe</code> core. Automatically exposes your dev server over HTTPS when <code class="font-mono text-white">npm run dev</code> starts.</p>
+          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Lightweight Vite plugin built on the shared <code class="font-mono text-white">cfpipe</code> core. Opens an HTTPS tunnel automatically when <code class="font-mono text-white">npm run dev</code> starts and closes it cleanly when Vite stops.</p>
           <h2 id="sec-vite-cfg" class="mt-8 text-lg font-semibold text-white">Configuration</h2>
           <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
             <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#e5e5e5]"><code>import { defineConfig } from "vite";
@@ -1061,7 +1061,7 @@ export default defineConfig({
         markdown: `# Collision Guard\n\nChecks local credentials before routing. Collision and startup retry counts are configurable in \`config.yaml\`.`,
         html: `
           <h1 class="text-2xl font-semibold tracking-tight text-white">Duplicate Collision Guard</h1>
-          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">When multiple devices share one Cloudflare zone, <code class="font-mono text-white">cfpipe</code> inspects <code class="font-mono text-white">cloudflared tunnel list --output json</code> and verifies whether local credentials exist in <code class="font-mono text-white">~/.cloudflared/&lt;id&gt;.json</code>.</p>
+          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">When multiple machines share one domain, <code class="font-mono text-white">cfpipe</code> checks existing tunnels and verifies whether matching credentials exist locally in <code class="font-mono text-white">~/.cloudflared/&lt;id&gt;.json</code> before touching DNS.</p>
           <h2 id="sec-col-policy" class="mt-8 text-lg font-semibold text-white">Configurable Retry Policy</h2>
           <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-[#a3a3a3]">
             <li><strong class="text-white">Free</strong>: creates <code class="font-mono text-neutral-200">cfpipe-&lt;prefix&gt;</code> immediately.</li>
@@ -1080,9 +1080,9 @@ export default defineConfig({
         html: `
           <h1 class="text-2xl font-semibold tracking-tight text-white">Bearer Auth &amp; Background Services</h1>
           <h2 id="sec-auth" class="mt-8 text-lg font-semibold text-white">Constant or Auto Bearer Token</h2>
-          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">By default no token is required. Save a constant <code class="font-mono text-white">token</code> in <code class="font-mono text-neutral-200">config.yaml</code> (via <code class="font-mono text-white">cfpipe config set token &lt;secret&gt;</code>) to keep the exact same Bearer header across restarts, or enable <code class="font-mono text-white">--auto-auth</code> for a fresh random token per run. Checked with <code class="font-mono text-neutral-200">crypto.timingSafeEqual</code>.</p>
+          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Tunnels stay open by default for fast local access. To lock a tunnel down, save a constant <code class="font-mono text-white">token</code> in <code class="font-mono text-neutral-200">config.yaml</code> with <code class="font-mono text-white">cfpipe config set token &lt;secret&gt;</code>, or pass <code class="font-mono text-white">--auto-auth</code> for a fresh per-run key verified with constant-time comparison.</p>
           <h2 id="sec-svc" class="mt-10 text-lg font-semibold text-white">Background Services</h2>
-          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Keep an MCP server or local API online across reboots:</p>
+          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Keep a local API or MCP server running automatically across reboots on Linux or macOS:</p>
           <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
             <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#e5e5e5]"><code>cfpipe service install --prefix laptop \\
   --cmd "npx -y @modelcontextprotocol/server-filesystem /workspace"
