@@ -194,29 +194,29 @@
           <div class="dot-field pointer-events-none absolute inset-0"></div>
           <div class="relative z-10 text-center">
             <div class="mx-auto inline-flex items-center gap-1.5 border border-[#2a2a2a] bg-[#141414]/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#a3a3a3]">
-              <i data-lucide="alert-triangle" class="h-3 w-3 text-amber-400"></i>
-              <span>Status: Manual Config Drift</span>
+              <i data-lucide="clock" class="h-3 w-3 text-amber-400"></i>
+              <span>Local Dev Friction</span>
             </div>
             <h1 class="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              Fighting tunnels<br />by hand
+              Testing localhost<br />the hard way
             </h1>
           </div>
 
-          <!-- Layered friction cards -->
+          <!-- Layered dev-friction cards -->
           <div class="relative z-10 mx-auto mt-8 w-full max-w-sm space-y-2.5">
             <div class="border border-[#262626] bg-[#121212]/95 px-3.5 py-2.5 text-xs">
               <div class="flex items-center gap-2">
-                <span class="rounded bg-rose-500/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-rose-400">ERR</span>
-                <span class="font-medium text-neutral-200">~/.cloudflared/config.yml conflict</span>
+                <span class="rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-400">URL</span>
+                <span class="font-medium text-neutral-200">Random temporary links</span>
               </div>
-              <p class="mt-1 font-mono text-[11px] text-[#737373]">Default ingress overwrote active tunnel route</p>
+              <p class="mt-1 font-mono text-[11px] text-[#737373]">URL resets on every restart — re-paste webhooks again</p>
             </div>
             <div class="ml-4 border border-[#262626] bg-[#121212]/95 px-3.5 py-2.5 text-xs">
               <div class="flex items-center gap-2">
-                <span class="rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-400">DNS</span>
-                <span class="font-medium text-neutral-200">Duplicate subdomain collision</span>
+                <span class="rounded bg-rose-500/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-rose-400">CFG</span>
+                <span class="font-medium text-neutral-200">Manual YAML &amp; DNS wiring</span>
               </div>
-              <p class="mt-1 font-mono text-[11px] text-[#737373]">Another device already owns laptop.faaris.tech</p>
+              <p class="mt-1 font-mono text-[11px] text-[#737373]">Too many steps just for quick access to localhost:3000</p>
             </div>
           </div>
         </div>
@@ -225,15 +225,15 @@
         <div class="relative flex min-h-[340px] flex-col items-center justify-between bg-[#ff5d1f] p-7 text-center sm:p-10">
           <div class="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dotted border-white/35"></div>
           <div class="relative z-10">
-            <span class="inline-block rounded-full border border-white/30 bg-white/10 px-3 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white/90">Zero Dashboard · Free SSL</span>
+            <span class="inline-block rounded-full border border-white/30 bg-white/10 px-3 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white/90">Dev Tool · Quick Access &amp; Config</span>
             <h2 class="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              Shipping with<br />cfpipe
+              Test &amp; share<br />in one command
             </h2>
           </div>
 
           <div class="relative z-10 my-6 flex items-center gap-2 rounded-lg border border-white/35 bg-white/15 px-4 py-2.5 font-mono text-xs font-medium text-white backdrop-blur-sm sm:text-sm">
             <i data-lucide="check" class="h-4 w-4 text-white"></i>
-            <span>Live at https://api.faaris.tech</span>
+            <span>Ready to test at https://demo.example.com</span>
           </div>
 
           <div class="relative z-10 flex w-full max-w-md flex-col items-center gap-2.5 sm:flex-row sm:justify-center">
@@ -252,8 +252,8 @@
       <!-- Section 2: Segmented Pill Switcher (Packages) -->
       <section class="mt-20">
         <div class="text-center">
-          <h2 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">One toolkit for every local tunnel</h2>
-          <p class="mt-2 text-sm text-[#8a8a8a]">(Suffix and Bearer token default to none. Opt in only when you need them.)</p>
+          <h2 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Single core, three entry points</h2>
+          <p class="mt-2 text-sm text-[#8a8a8a]">(Zero hardcoded domains, suffixes, or tokens. One core engine powers the CLI, SDK, and Vite plugin.)</p>
 
           <!-- Pill Bar -->
           <div class="mt-7 inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-[#242424] bg-[#111111] p-1">
@@ -330,23 +330,23 @@
               </div>
             </div>
 
-            <!-- Right: Optional Profiles & Auth (Orange Accent Box) -->
+            <!-- Right: Flat config.yaml & Init (Orange Accent Box) -->
             <div class="p-6 sm:p-8">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <h3 class="text-xl font-semibold text-[#ff5d1f]">Optional Profiles &amp; Auth</h3>
-                  <p class="mt-0.5 text-xs text-[#ff5d1f]/80">Save config.yaml profiles &amp; opt-in Bearer protection</p>
+                  <h3 class="text-xl font-semibold text-[#ff5d1f]">Flat config.yaml &amp; Init</h3>
+                  <p class="mt-0.5 text-xs text-[#ff5d1f]/80">Auto-detected setup, retries, default domain &amp; constant token</p>
                 </div>
                 <button type="button" data-jump-view="docs" class="rounded-full border border-[#2a2a2a] bg-[#141414] px-3 py-1 text-xs text-[#cfcfcf] transition hover:border-[#444] hover:text-white">See docs</button>
               </div>
               <div class="mt-5 space-y-3 border border-[#ff5d1f]/35 bg-[#ff5d1f]/[0.06] p-4">
                 <div class="border border-[#ff5d1f]/25 bg-[#1c100a]/80 p-3">
-                  <div class="font-mono text-xs font-semibold text-[#ff8757]">cfpipe config set --profile work --save</div>
-                  <div class="mt-0.5 text-[11px] text-[#c27858]">/ saves reusable ~/.cfpipe/profiles/work.yaml or ./config.yaml</div>
+                  <div class="font-mono text-xs font-semibold text-[#ff8757]">cfpipe init</div>
+                  <div class="mt-0.5 text-[11px] text-[#c27858]">/ detects cloudflared, cert.pem &amp; existing domains into config.yaml</div>
                 </div>
                 <div class="border border-[#ff5d1f]/25 bg-[#1c100a]/80 p-3">
-                  <div class="font-mono text-xs font-semibold text-[#ff8757]">cfpipe --profile work --auto-auth</div>
-                  <div class="mt-0.5 text-[11px] text-[#c27858]">/ optional profile load + timing-safe Bearer reverse proxy</div>
+                  <div class="font-mono text-xs font-semibold text-[#ff8757]">cfpipe config set token &lt;secret&gt;</div>
+                  <div class="mt-0.5 text-[11px] text-[#c27858]">/ optional constant Bearer token reused across restarts (or --auto-auth)</div>
                 </div>
               </div>
             </div>
@@ -357,8 +357,8 @@
       <!-- Section 3: Architecture Callouts + 3-Col Feature Grid (Inspired by Region: Earth) -->
       <section class="mt-20">
         <div class="text-center">
-          <h2 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Localhost: Everywhere</h2>
-          <p class="mt-2 text-sm text-[#8a8a8a]">One command from your laptop to Cloudflare's global edge — without touching DNS records.</p>
+          <h2 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Built for quick testing &amp; sharing</h2>
+          <p class="mt-2 text-sm text-[#8a8a8a]">A developer tool for fast local access, webhook testing, and one-step config — not a production deployment layer.</p>
         </div>
 
         <div class="mt-8 grid gap-4 md:grid-cols-2">
@@ -457,7 +457,7 @@
             <div class="mb-2 font-semibold text-white">Getting Started</div>
             <ul class="space-y-1 border-l border-[#222]">
               <li><button type="button" data-doc="installation" class="doc-nav-item doc-nav-active -ml-px block w-full border-l border-transparent py-1 pl-3 text-left text-[#8a8a8a] transition hover:text-white">Installation &amp; Login</button></li>
-              <li><button type="button" data-doc="profiles" class="doc-nav-item -ml-px block w-full border-l border-transparent py-1 pl-3 text-left text-[#8a8a8a] transition hover:text-white">Profiles (config.yaml)</button></li>
+              <li><button type="button" data-doc="config" class="doc-nav-item -ml-px block w-full border-l border-transparent py-1 pl-3 text-left text-[#8a8a8a] transition hover:text-white">Init &amp; config.yaml</button></li>
             </ul>
           </div>
           <div>
@@ -505,8 +505,8 @@
       <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div class="font-mono text-xs uppercase tracking-wider text-[#ff5d1f]">Interactive Workbench</div>
-          <h2 class="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">Command, Profile &amp; Collision Playground</h2>
-          <p class="mt-1 text-sm text-[#8a8a8a]">Suffix and token default to none. Save reusable <code class="font-mono text-neutral-300">config.yaml</code> profiles or test collision &amp; auth behavior.</p>
+          <h2 class="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">Command, Config &amp; Collision Playground</h2>
+          <p class="mt-1 text-sm text-[#8a8a8a]">No profiles, no hardcoded defaults. Tune your flat <code class="font-mono text-neutral-300">config.yaml</code> (domain, suffix, retries, constant token) and test collision &amp; auth behavior.</p>
         </div>
       </div>
 
@@ -530,7 +530,7 @@
             </div>
             <div>
               <label for="inp-domain" class="mb-1 block text-xs text-[#a3a3a3]">Domain</label>
-              <input id="inp-domain" type="text" value="faaris.tech" class="w-full rounded border border-[#262626] bg-[#111] px-3 py-2 font-mono text-xs text-white focus:border-[#ff5d1f] focus:outline-none" />
+              <input id="inp-domain" type="text" value="example.com" placeholder="your-domain.com" class="w-full rounded border border-[#262626] bg-[#111] px-3 py-2 font-mono text-xs text-white focus:border-[#ff5d1f] focus:outline-none" />
             </div>
           </div>
 
@@ -559,8 +559,8 @@
               <label for="inp-auth" class="mb-1 block text-xs text-[#a3a3a3]">Bearer Auth</label>
               <select id="inp-auth" class="w-full rounded border border-[#262626] bg-[#111] px-3 py-2 text-xs text-white focus:border-[#ff5d1f] focus:outline-none">
                 <option value="none" selected>None (default)</option>
-                <option value="auto">--auto-auth</option>
-                <option value="custom">Custom --token</option>
+                <option value="custom">Constant token (config.yaml)</option>
+                <option value="auto">--auto-auth (fresh per run)</option>
               </select>
             </div>
             <div id="token-field" class="hidden">
@@ -576,23 +576,35 @@
             </div>
           </div>
 
-          <!-- Optional Profile Manager -->
-          <div class="space-y-2.5 border border-[#222] bg-[#090909] p-3.5">
+          <!-- Flat config.yaml Defaults -->
+          <div class="space-y-3 border border-[#222] bg-[#090909] p-3.5">
             <div class="flex items-center justify-between">
-              <span class="font-mono text-[10px] uppercase tracking-wider text-[#8a8a8a]">Profiles (config.yaml — Optional)</span>
-              <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs text-[#cfcfcf]">
-                <input id="inp-use-profile" type="checkbox" class="h-3.5 w-3.5 accent-[#ff5d1f]" />
-                <span>Use in CLI</span>
-              </label>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-[#8a8a8a]">Flat config.yaml Defaults</span>
+              <span class="font-mono text-[10px] text-[#ff8757]">~/.cfpipe/config.yaml</span>
             </div>
-            <div class="flex gap-1.5">
-              <select id="inp-profile-select" class="min-w-0 flex-1 rounded border border-[#262626] bg-[#111] px-2.5 py-1.5 font-mono text-xs text-white focus:border-[#ff5d1f] focus:outline-none"></select>
-              <button id="btn-load-profile" type="button" class="rounded border border-[#2a2a2a] bg-[#161616] px-2.5 py-1.5 text-xs text-[#d4d4d4] hover:border-[#444] hover:text-white">Load</button>
-              <button id="btn-delete-profile" type="button" class="rounded border border-[#2a2a2a] bg-[#161616] px-2.5 py-1.5 text-xs text-rose-400 hover:border-rose-500/50">Del</button>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="inp-retries-collision" class="mb-1 block text-[11px] text-[#8a8a8a]">Collision retries</label>
+                <input id="inp-retries-collision" type="number" min="0" max="50" value="5" class="w-full rounded border border-[#262626] bg-[#111] px-2.5 py-1.5 font-mono text-xs text-white focus:border-[#ff5d1f] focus:outline-none" />
+              </div>
+              <div>
+                <label for="inp-retries-startup" class="mb-1 block text-[11px] text-[#8a8a8a]">Startup retries</label>
+                <input id="inp-retries-startup" type="number" min="0" max="20" value="3" class="w-full rounded border border-[#262626] bg-[#111] px-2.5 py-1.5 font-mono text-xs text-white focus:border-[#ff5d1f] focus:outline-none" />
+              </div>
             </div>
-            <div class="flex gap-1.5">
-              <input id="inp-profile-name" type="text" value="" placeholder="profile name (e.g. work)" class="min-w-0 flex-1 rounded border border-[#262626] bg-[#111] px-2.5 py-1.5 font-mono text-xs text-white focus:border-[#ff5d1f] focus:outline-none" />
-              <button id="btn-save-profile" type="button" class="rounded bg-[#ff5d1f] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#ff733d]">Save</button>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="inp-protocol" class="mb-1 block text-[11px] text-[#8a8a8a]">Protocol</label>
+                <select id="inp-protocol" class="w-full rounded border border-[#262626] bg-[#111] px-2.5 py-1.5 font-mono text-xs text-white focus:border-[#ff5d1f] focus:outline-none">
+                  <option value="auto" selected>auto</option>
+                  <option value="http2">http2</option>
+                  <option value="quic">quic</option>
+                </select>
+              </div>
+              <div>
+                <label for="inp-local-host" class="mb-1 block text-[11px] text-[#8a8a8a]">Local host</label>
+                <input id="inp-local-host" type="text" value="127.0.0.1" class="w-full rounded border border-[#262626] bg-[#111] px-2.5 py-1.5 font-mono text-xs text-white focus:border-[#ff5d1f] focus:outline-none" />
+              </div>
             </div>
           </div>
         </div>
@@ -604,7 +616,7 @@
               <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
               <span>RESOLVED URL</span>
             </div>
-            <code id="out-url" class="break-all font-mono text-xs font-semibold text-white">https://api.faaris.tech</code>
+            <code id="out-url" class="break-all font-mono text-xs font-semibold text-white">https://api.example.com</code>
           </div>
 
           <div>
@@ -625,7 +637,7 @@
 
           <div>
             <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-              <span id="out-yaml-label" class="font-mono text-[11px] uppercase tracking-wider text-[#737373]">config.yaml (Optional Profile)</span>
+              <span id="out-yaml-label" class="font-mono text-[11px] uppercase tracking-wider text-[#737373]">~/.cfpipe/config.yaml</span>
               <div class="flex items-center gap-1.5">
                 <button id="btn-download-yaml" type="button" class="border border-[#262626] bg-[#141414] px-2.5 py-1 font-mono text-[11px] text-[#a3a3a3] hover:text-white">Download</button>
                 <button type="button" data-copy-target="out-yaml" class="border border-[#262626] bg-[#141414] px-2.5 py-1 font-mono text-[11px] text-[#a3a3a3] hover:text-white">Copy</button>
@@ -700,71 +712,67 @@
   </footer>
 
   <script>
-    // ---------- DATA: Overview Packages ----------
+    // ---------- DATA: Overview Packages (Single Core, 3 Entry Points) ----------
     const PACKAGES = {
       cli: {
         name: "cfpipe-cli",
-        badge: "Binary: cfpipe",
+        badge: "Entry 1 · Binary: cfpipe",
         install: "npm install -g cfpipe-cli",
-        desc: "Tunnelmole-style TypeScript CLI for publishing local HTTP ports and stdio MCP servers to your own domain. Suffix and Bearer token both default to none.",
+        desc: "Thin CLI entry point over the shared cfpipe core. Interactive `cfpipe init` auto-detects cloudflared, login cert, and existing domains into a single flat config.yaml.",
         bullets: [
+          "cfpipe init — interactive setup with auto-detected machine defaults",
           "cfpipe <port> --prefix <word> — instant HTTPS at https://<word>.<domain>",
-          "cfpipe --cmd \"...\" --prefix <word> — wraps stdio MCP via supergateway",
-          "cfpipe config set --profile <name> --save — optional config.yaml profiles",
-          "cfpipe ls / rm / doctor / service install — full lifecycle from terminal"
+          "cfpipe config set/show/unset — flat config.yaml for domain, suffix, retries & constant token",
+          "cfpipe --cmd \"...\" --prefix <word> — wraps stdio MCP via supergateway"
         ],
         codeLabel: "CLI Quick Start",
-        code: `# Verify cloudflared and cert.pem
-cfpipe doctor
+        code: `# Auto-detect cloudflared, cert.pem & domains into ~/.cfpipe/config.yaml
+cfpipe init
 
-# Publish local port 3000 (no suffix, no token by default)
+# Publish local port 3000 (suffix & token default to none)
 cfpipe 3000 --prefix api
-# -> https://api.faaris.tech
+# -> https://api.example.com
 
-# Save an optional profile to ~/.cfpipe/profiles/work.yaml
-cfpipe config set --profile work --prefix api --port 3000 --save
-
-# Run anytime from your saved profile or local config.yaml
-cfpipe --profile work
-cfpipe --config ./config.yaml`
+# Optional: save a constant Bearer token or custom retries once
+cfpipe config set token my-constant-secret
+cfpipe config set retries.collision 5`
       },
       sdk: {
         name: "cfpipe-sdk",
-        badge: "Zero-dep ESM + Types",
+        badge: "Entry 2 · Programmatic API",
         install: "npm install cfpipe-sdk",
-        desc: "Programmatic TypeScript SDK powering the CLI and Vite plugin. Isolated per-tunnel cloudflared configs, timing-safe Bearer proxy, and YAML profile helpers.",
+        desc: "Programmatic TypeScript entry point re-exporting the single cfpipe core: flat config.yaml loader, retry engine, isolated per-tunnel cloudflared configs, and optional Bearer proxy.",
         bullets: [
-          "startTunnel() — async tunnel runner with PID lock and clean stop()",
-          "saveProfile() / loadProfile() / listProfiles() — zero-dep YAML profiles",
-          "startAuthProxy() & generateAuthToken() — optional Bearer reverse proxy",
-          "pickAvailablePrefix() — 1-digit (3x) -> 2-digit (5x) -> 3-digit (10x)"
+          "startTunnel() — async tunnel runner with retries, PID lock & clean stop()",
+          "loadConfig() / saveConfig() / detectDefaults() — zero-dep flat YAML config",
+          "startAuthProxy() — supports constant token or ephemeral autoAuth",
+          "Zero hardcoded domains, suffixes, ports, or tokens"
         ],
         codeLabel: "Programmatic SDK (TypeScript)",
-        code: `import { findFreePort, startTunnel } from "cfpipe-sdk";
+        code: `import { findFreePort, loadConfig, startTunnel } from "cfpipe-sdk";
 
+const config = loadConfig(); // reads ~/.cfpipe/config.yaml or ./cfpipe.yaml
 const port = await findFreePort();
-// ...start your HTTP server on port...
 
 const handle = await startTunnel({
   prefix: "sdk-demo",
-  domain: "faaris.tech",
+  domain: config.domain ?? "example.com",
   port,
-  // suffix defaults to "" (none)
-  // token defaults to undefined (none); set token or autoAuth: true if needed
+  // suffix defaults to "" (none); token defaults to undefined (none)
+  // pass token: "constant-secret" or autoAuth: true to enable Bearer auth
 });
 
-console.log("Live:", handle.publicUrl);
-// Clean shutdown: await handle.stop();`
+console.log("Live:", handle.publicUrl);`
       },
       vite: {
         name: "vite-plugin-cfpipe",
-        badge: "Vite 5 / 6 / 7",
+        badge: "Entry 3 · Vite 5 / 6 / 7",
         install: "npm install -D vite-plugin-cfpipe",
-        desc: "Drop-in Vite dev-server plugin that auto-publishes your local dev server when npm run dev starts and tears down cleanly on exit.",
+        desc: "Thin Vite dev-server entry point backed by the same cfpipe core. Inherits your flat config.yaml defaults and tears down cleanly when Vite exits.",
         bullets: [
           "Starts automatically when Vite's HTTP server begins listening",
+          "Inherits domain, suffix, retries & optional constant token from config.yaml",
           "Detects the actual bound port (even if 5173 shifts to 5174)",
-          "Suffix and token default to none — zero extra flags needed",
           "Cleans up child cloudflared processes on Ctrl+C / server close"
         ],
         codeLabel: "vite.config.ts",
@@ -774,9 +782,9 @@ import { cfpipePlugin } from "vite-plugin-cfpipe";
 export default defineConfig({
   plugins: [
     cfpipePlugin({
-      prefix: "hello-world",
-      domain: "faaris.tech",
-      // suffix: "", // default: none -> https://hello-world.faaris.tech
+      prefix: "myapp",
+      // domain, suffix, retries & optional token inherit from config.yaml
+      domain: "example.com",
     }),
   ],
 });`
@@ -791,15 +799,15 @@ export default defineConfig({
           { id: "sec-prereq", label: "Prerequisites" },
           { id: "sec-login", label: "Authorize Domain Once" },
           { id: "sec-install-cli", label: "Install cfpipe-cli" },
-          { id: "sec-doctor", label: "Preflight Check" }
+          { id: "sec-init", label: "Run cfpipe init" }
         ],
-        markdown: `# Installation & Login\n\n1. Install cloudflared from https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/\n2. Run \`cloudflared tunnel login\` once per machine.\n3. Install CLI: \`npm install -g cfpipe-cli\`\n4. Verify: \`cfpipe doctor\``,
+        markdown: `# Installation & Login\n\n1. Install cloudflared from https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/\n2. Run \`cloudflared tunnel login\` once per machine.\n3. Install CLI: \`npm install -g cfpipe-cli\`\n4. Run \`cfpipe init\` to auto-detect defaults into \`~/.cfpipe/config.yaml\`.`,
         html: `
           <h1 class="text-2xl font-semibold tracking-tight text-white">Installation &amp; Login</h1>
-          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Before publishing your first local port or stdio MCP server, install <code class="rounded border border-[#262626] bg-[#141414] px-1.5 py-0.5 font-mono text-xs text-white">cloudflared</code> from Cloudflare's official documentation and authenticate your domain once.</p>
+          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Install <code class="rounded border border-[#262626] bg-[#141414] px-1.5 py-0.5 font-mono text-xs text-white">cloudflared</code> from Cloudflare's official guide, authorize your domain once, and run <code class="font-mono text-white">cfpipe init</code> to pre-fill your flat <code class="font-mono text-neutral-200">config.yaml</code>.</p>
 
           <h2 id="sec-prereq" class="mt-8 text-lg font-semibold text-white">Prerequisites</h2>
-          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">You need Node.js 18+ and the official <code class="font-mono text-neutral-200">cloudflared</code> binary. Follow Cloudflare's maintained installation instructions for macOS, Linux, or Windows:</p>
+          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">You need Node.js 18+ and the official <code class="font-mono text-neutral-200">cloudflared</code> binary:</p>
           <div class="mt-4">
             <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 border border-[#ff5d1f]/40 bg-[#ff5d1f]/10 px-4 py-2 font-mono text-xs font-medium text-[#ff8757] transition hover:bg-[#ff5d1f]/20 hover:text-white">
               <i data-lucide="external-link" class="h-3.5 w-3.5"></i>
@@ -808,7 +816,7 @@ export default defineConfig({
           </div>
 
           <h2 id="sec-login" class="mt-10 text-lg font-semibold text-white">Authorize Domain Once</h2>
-          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Run the login command once per device to save <code class="rounded border border-[#262626] bg-[#141414] px-1.5 py-0.5 font-mono text-xs text-white">~/.cloudflared/cert.pem</code>. After this step, <code class="font-mono text-neutral-200">cfpipe</code> manages tunnels and DNS routes automatically.</p>
+          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Saves <code class="rounded border border-[#262626] bg-[#141414] px-1.5 py-0.5 font-mono text-xs text-white">~/.cloudflared/cert.pem</code> locally so <code class="font-mono text-neutral-200">cfpipe</code> can manage tunnels and DNS automatically.</p>
           <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
             <div class="flex items-center justify-between border-b border-[#1f1f1f] px-4 py-2 font-mono text-[11px] text-[#8a8a8a]">
               <span class="border-b-2 border-white pb-1 text-white">Terminal</span>
@@ -818,7 +826,6 @@ export default defineConfig({
           </div>
 
           <h2 id="sec-install-cli" class="mt-10 text-lg font-semibold text-white">Install cfpipe-cli</h2>
-          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Install the CLI globally from npm or run it on demand via <code class="font-mono text-neutral-200">npx</code>:</p>
           <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
             <div class="flex items-center justify-between border-b border-[#1f1f1f] px-4 py-2 font-mono text-[11px] text-[#8a8a8a]">
               <div class="flex gap-4">
@@ -830,57 +837,71 @@ export default defineConfig({
             <pre class="overflow-x-auto p-4 font-mono text-xs text-[#e5e5e5]"><span class="mr-4 select-none text-[#4a4a4a]">1</span><code id="doc-code-install">npm install -g cfpipe-cli</code></pre>
           </div>
 
-          <h2 id="sec-doctor" class="mt-10 text-lg font-semibold text-white">Preflight Check</h2>
-          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Run <code class="font-mono text-neutral-200">cfpipe doctor</code> at any time to confirm your environment is ready. Missing binaries or credentials fail immediately with explicit error classes.</p>
+          <h2 id="sec-init" class="mt-10 text-lg font-semibold text-white">Run cfpipe init</h2>
+          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Auto-detects <code class="font-mono text-neutral-200">cloudflared</code>, <code class="font-mono text-neutral-200">cert.pem</code>, and any domains already present in <code class="font-mono text-neutral-200">~/.cloudflared/*.yml</code>, then prompts you to confirm defaults:</p>
           <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
             <div class="flex items-center justify-between border-b border-[#1f1f1f] px-4 py-2 font-mono text-[11px] text-[#8a8a8a]">
               <span class="border-b-2 border-white pb-1 text-white">Terminal</span>
               <button type="button" data-copy-target="doc-code-doctor" class="hover:text-white">Copy</button>
             </div>
-            <pre class="overflow-x-auto p-4 font-mono text-xs text-[#e5e5e5]"><span class="mr-4 select-none text-[#4a4a4a]">1</span><code id="doc-code-doctor">cfpipe doctor</code></pre>
+            <pre class="overflow-x-auto p-4 font-mono text-xs text-[#e5e5e5]"><span class="mr-4 select-none text-[#4a4a4a]">1</span><code id="doc-code-doctor">cfpipe init</code></pre>
           </div>
         `
       },
-      profiles: {
-        title: "Profiles (config.yaml)",
+      config: {
+        title: "Init & config.yaml",
         toc: [
-          { id: "sec-defaults", label: "Zero-Flag Defaults" },
-          { id: "sec-save", label: "Save a Profile" },
-          { id: "sec-load", label: "Load & Override" }
+          { id: "sec-init-wizard", label: "Auto-Detecting Init" },
+          { id: "sec-schema", label: "Flat config.yaml Schema" },
+          { id: "sec-precedence", label: "Precedence & CLI" }
         ],
-        markdown: `# Profiles (config.yaml)\n\nSuffix and token default to none. Save optional profiles with:\n\`\`\`bash\ncfpipe config set --profile work --prefix api --port 3000 --save\ncfpipe --profile work\ncfpipe --config ./config.yaml\n\`\`\``,
+        markdown: `# Init & config.yaml\n\nNo profiles and no hardcoded defaults. Run \`cfpipe init\` to auto-detect local setup and write a single flat \`~/.cfpipe/config.yaml\` (or \`./cfpipe.yaml\`).`,
         html: `
-          <h1 class="text-2xl font-semibold tracking-tight text-white">Profiles (<code class="font-mono text-[#ff5d1f]">config.yaml</code>)</h1>
-          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Profiles are completely optional. By default, <code class="font-mono text-neutral-200">cfpipe</code> uses no suffix (<code class="font-mono text-neutral-200">""</code>) and no Bearer token (<code class="font-mono text-neutral-200">undefined</code>). When you repeat the same tunnel settings, save them once as a YAML profile.</p>
+          <h1 class="text-2xl font-semibold tracking-tight text-white">Init &amp; <code class="font-mono text-[#ff5d1f]">config.yaml</code></h1>
+          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">No profiles and zero hardcoded values. A single optional flat <code class="font-mono text-neutral-200">~/.cfpipe/config.yaml</code> (or project-local <code class="font-mono text-neutral-200">./cfpipe.yaml</code>) stores your default domain, custom suffix, retry counts, and optional constant Bearer token.</p>
 
-          <h2 id="sec-defaults" class="mt-8 text-lg font-semibold text-white">Zero-Flag Defaults</h2>
-          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Running <code class="font-mono text-neutral-200">cfpipe 3000 --prefix api</code> publishes directly to <code class="font-mono text-white">https://api.faaris.tech</code> with no extra suffix or auth proxy unless you opt in with <code class="font-mono text-neutral-200">--suffix</code>, <code class="font-mono text-neutral-200">--token</code>, or <code class="font-mono text-neutral-200">--auto-auth</code>.</p>
+          <h2 id="sec-init-wizard" class="mt-8 text-lg font-semibold text-white">Auto-Detecting Init</h2>
+          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]"><code class="font-mono text-white">cfpipe init</code> inspects your machine first—detecting <code class="font-mono text-neutral-200">cloudflared</code>, <code class="font-mono text-neutral-200">~/.cloudflared/cert.pem</code>, existing domains in <code class="font-mono text-neutral-200">~/.cloudflared/*.yml</code>, <code class="font-mono text-neutral-200">CFPIPE_*</code> env vars, and any existing config—and pre-fills each prompt so you can press Enter to accept.</p>
 
-          <h2 id="sec-save" class="mt-10 text-lg font-semibold text-white">Save a Profile</h2>
-          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Save to <code class="font-mono text-neutral-200">~/.cfpipe/profiles/&lt;name&gt;.yaml</code> or write directly to a project-local <code class="font-mono text-neutral-200">config.yaml</code>:</p>
+          <h2 id="sec-schema" class="mt-10 text-lg font-semibold text-white">Flat config.yaml Schema</h2>
+          <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
+            <div class="flex items-center justify-between border-b border-[#1f1f1f] px-4 py-2 font-mono text-[11px] text-[#8a8a8a]">
+              <span class="border-b-2 border-white pb-1 text-white">~/.cfpipe/config.yaml</span>
+              <button type="button" data-copy-target="doc-code-prof-yaml" class="hover:text-white">Copy</button>
+            </div>
+            <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-emerald-300"><code id="doc-code-prof-yaml"># Core defaults (all optional, empty by default)
+domain: example.com
+suffix: ""
+retries:
+  collision: 5
+  startup: 3
+  delayMs: 1000
+
+# Optional auth (defaults to none)
+token: ""           # Constant Bearer token reused across restarts
+autoAuth: false     # Random token per run when token is empty
+
+# Optional runtime extras
+localHost: 127.0.0.1
+protocol: auto      # auto | http2 | quic
+readyTimeoutMs: 15000
+overwriteDns: false
+cloudflaredBin: ""</code></pre>
+          </div>
+
+          <h2 id="sec-precedence" class="mt-10 text-lg font-semibold text-white">Precedence &amp; CLI</h2>
+          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Explicit flags/args → <code class="font-mono text-neutral-200">CFPIPE_*</code> env vars → <code class="font-mono text-neutral-200">config.yaml</code> → empty defaults.</p>
           <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
             <div class="flex items-center justify-between border-b border-[#1f1f1f] px-4 py-2 font-mono text-[11px] text-[#8a8a8a]">
               <span class="border-b-2 border-white pb-1 text-white">CLI</span>
               <button type="button" data-copy-target="doc-code-prof-save" class="hover:text-white">Copy</button>
             </div>
-            <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#e5e5e5]"><code id="doc-code-prof-save">cfpipe config set --profile work --prefix api --port 3000 --save
-cfpipe config set --profile work --prefix api --port 3000 --out ./config.yaml
-cfpipe config list
-cfpipe config show work</code></pre>
-          </div>
-
-          <h2 id="sec-load" class="mt-10 text-lg font-semibold text-white">Load &amp; Override</h2>
-          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Pass <code class="font-mono text-neutral-200">--profile &lt;name&gt;</code> or <code class="font-mono text-neutral-200">--config ./config.yaml</code>. Any explicit CLI flag overrides the loaded YAML value for that run.</p>
-          <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
-            <div class="flex items-center justify-between border-b border-[#1f1f1f] px-4 py-2 font-mono text-[11px] text-[#8a8a8a]">
-              <span class="border-b-2 border-white pb-1 text-white">config.yaml</span>
-              <button type="button" data-copy-target="doc-code-prof-yaml" class="hover:text-white">Copy</button>
-            </div>
-            <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-emerald-300"><code id="doc-code-prof-yaml">profile: work
-mode: port
-prefix: api
-domain: faaris.tech
-port: 3000</code></pre>
+            <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#e5e5e5]"><code id="doc-code-prof-save">cfpipe init
+cfpipe config set domain example.com
+cfpipe config set token my-constant-secret
+cfpipe config set retries.collision 5
+cfpipe config show
+cfpipe config unset token</code></pre>
           </div>
         `
       },
@@ -890,17 +911,18 @@ port: 3000</code></pre>
           { id: "sec-cli-usage", label: "Commands" },
           { id: "sec-cli-flags", label: "Flags & Defaults" }
         ],
-        markdown: `# cfpipe-cli\n\n\`cfpipe <port> --prefix <word>\`\n\`cfpipe --cmd "<stdio MCP>" --prefix <word>\`\n\`cfpipe --profile <name>\``,
+        markdown: `# cfpipe-cli\n\n\`cfpipe init\`\n\`cfpipe <port> --prefix <word>\`\n\`cfpipe --cmd "<stdio MCP>" --prefix <word>\`\n\`cfpipe config set/show/unset\``,
         html: `
           <h1 class="text-2xl font-semibold tracking-tight text-white">cfpipe-cli Reference</h1>
-          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Published on npm as <code class="font-mono text-white">cfpipe-cli</code> (binary: <code class="font-mono text-[#ff5d1f]">cfpipe</code>).</p>
+          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Entry point 1 over the single <code class="font-mono text-white">cfpipe</code> core (binary: <code class="font-mono text-[#ff5d1f]">cfpipe</code>).</p>
           <h2 id="sec-cli-usage" class="mt-8 text-lg font-semibold text-white">Commands</h2>
           <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
-            <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#e5e5e5]"><code id="doc-code-cli-ref">cfpipe 3000 --prefix api
+            <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#e5e5e5]"><code id="doc-code-cli-ref">cfpipe init
+cfpipe 3000 --prefix api
 cfpipe --cmd "npx -y @modelcontextprotocol/server-filesystem /workspace" --prefix laptop
-cfpipe --profile work
-cfpipe --config ./config.yaml
-cfpipe up cfpipe.json
+cfpipe --config ./cfpipe.yaml
+cfpipe config set domain example.com
+cfpipe config set token my-constant-secret
 cfpipe ls
 cfpipe rm api
 cfpipe doctor</code></pre>
@@ -912,11 +934,12 @@ cfpipe doctor</code></pre>
                 <tr><th class="px-3 py-2">Flag</th><th class="px-3 py-2">Default</th><th class="px-3 py-2">Description</th></tr>
               </thead>
               <tbody class="divide-y divide-[#1a1a1a] text-[#d4d4d4]">
+                <tr><td class="px-3 py-2 text-[#ff8757]">--domain</td><td class="px-3 py-2">config / none</td><td class="px-3 py-2 font-sans">Cloudflare zone (required if unset in config)</td></tr>
                 <tr><td class="px-3 py-2 text-[#ff8757]">--prefix</td><td class="px-3 py-2">hostname</td><td class="px-3 py-2 font-sans">Subdomain label</td></tr>
                 <tr><td class="px-3 py-2 text-[#ff8757]">--suffix</td><td class="px-3 py-2">"" (none)</td><td class="px-3 py-2 font-sans">Optional suffix appended to prefix</td></tr>
-                <tr><td class="px-3 py-2 text-[#ff8757]">--token</td><td class="px-3 py-2">none</td><td class="px-3 py-2 font-sans">Optional Bearer auth secret</td></tr>
-                <tr><td class="px-3 py-2 text-[#ff8757]">--profile</td><td class="px-3 py-2">none</td><td class="px-3 py-2 font-sans">Load ~/.cfpipe/profiles/&lt;name&gt;.yaml</td></tr>
-                <tr><td class="px-3 py-2 text-[#ff8757]">--config</td><td class="px-3 py-2">none</td><td class="px-3 py-2 font-sans">Load an explicit config.yaml path</td></tr>
+                <tr><td class="px-3 py-2 text-[#ff8757]">--token</td><td class="px-3 py-2">none</td><td class="px-3 py-2 font-sans">Constant Bearer token (or set in config.yaml)</td></tr>
+                <tr><td class="px-3 py-2 text-[#ff8757]">--auto-auth</td><td class="px-3 py-2">false</td><td class="px-3 py-2 font-sans">Generate fresh random token when no constant token is set</td></tr>
+                <tr><td class="px-3 py-2 text-[#ff8757]">--config</td><td class="px-3 py-2">~/.cfpipe/config.yaml</td><td class="px-3 py-2 font-sans">Explicit flat config.yaml path</td></tr>
               </tbody>
             </table>
           </div>
@@ -928,22 +951,26 @@ cfpipe doctor</code></pre>
           { id: "sec-sdk-api", label: "Core Functions" },
           { id: "sec-sdk-example", label: "Example" }
         ],
-        markdown: `# cfpipe-sdk\n\nZero-dependency ESM + TypeScript SDK exposing \`startTunnel\`, \`saveProfile\`, \`loadProfile\`, \`startAuthProxy\`, and \`pickAvailablePrefix\`.`,
+        markdown: `# cfpipe-sdk\n\nProgrammatic entry point over the single cfpipe core exposing \`startTunnel\`, \`loadConfig\`, \`saveConfig\`, \`detectDefaults\`, and \`startAuthProxy\`.`,
         html: `
           <h1 class="text-2xl font-semibold tracking-tight text-white">cfpipe-sdk Reference</h1>
-          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Zero-dependency ESM package with full TypeScript types powering <code class="font-mono text-white">cfpipe-cli</code> and <code class="font-mono text-white">vite-plugin-cfpipe</code>.</p>
+          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Entry point 2 — zero-dependency ESM + TypeScript API over the single <code class="font-mono text-white">cfpipe</code> core.</p>
           <h2 id="sec-sdk-api" class="mt-8 text-lg font-semibold text-white">Core Functions</h2>
           <ul class="mt-3 space-y-2 text-sm text-[#a3a3a3]">
-            <li><code class="font-mono text-white">startTunnel(options)</code> — Creates/reuses tunnel, writes isolated per-tunnel config, optional Bearer proxy, returns <code class="font-mono text-neutral-300">{ publicUrl, port, authToken, stop() }</code>.</li>
-            <li><code class="font-mono text-white">saveProfile(name, cfg) / loadProfile(nameOrPath)</code> — Zero-dep YAML profile persistence.</li>
+            <li><code class="font-mono text-white">startTunnel(options)</code> — Resolves flat config + overrides, applies retry policy, starts optional Bearer proxy, returns <code class="font-mono text-neutral-300">{ publicUrl, port, authToken, stop() }</code>.</li>
+            <li><code class="font-mono text-white">loadConfig() / saveConfig() / detectDefaults()</code> — Zero-dep flat YAML config &amp; machine auto-detection.</li>
             <li><code class="font-mono text-white">runDoctor() / assertCloudflaredInstalled()</code> — Explicit preflight checks.</li>
           </ul>
           <h2 id="sec-sdk-example" class="mt-10 text-lg font-semibold text-white">Example</h2>
           <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
-            <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#e5e5e5]"><code>import { startTunnel, loadProfile } from "cfpipe-sdk";
+            <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#e5e5e5]"><code>import { startTunnel, loadConfig } from "cfpipe-sdk";
 
-const profile = loadProfile("work");
-const handle = await startTunnel({ ...profile, port: 3000 });
+const cfg = loadConfig();
+const handle = await startTunnel({
+  prefix: "api",
+  domain: cfg.domain ?? "example.com",
+  port: 3000,
+});
 console.log(handle.publicUrl);</code></pre>
           </div>
         `
@@ -951,10 +978,10 @@ console.log(handle.publicUrl);</code></pre>
       vite: {
         title: "vite-plugin-cfpipe",
         toc: [{ id: "sec-vite-cfg", label: "Configuration" }],
-        markdown: `# vite-plugin-cfpipe\n\nAdd \`cfpipePlugin({ prefix: "myapp", domain: "faaris.tech" })\` to \`vite.config.ts\`.`,
+        markdown: `# vite-plugin-cfpipe\n\nAdd \`cfpipePlugin({ prefix: "myapp", domain: "example.com" })\` to \`vite.config.ts\`.`,
         html: `
           <h1 class="text-2xl font-semibold tracking-tight text-white">vite-plugin-cfpipe</h1>
-          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Automatically expose your Vite dev server over HTTPS when <code class="font-mono text-white">npm run dev</code> starts, with zero manual ports or dashboard setup.</p>
+          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Entry point 3 — thin Vite wrapper over the shared <code class="font-mono text-white">cfpipe</code> core. Automatically exposes your dev server over HTTPS when <code class="font-mono text-white">npm run dev</code> starts.</p>
           <h2 id="sec-vite-cfg" class="mt-8 text-lg font-semibold text-white">Configuration</h2>
           <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
             <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#e5e5e5]"><code>import { defineConfig } from "vite";
@@ -963,8 +990,9 @@ import { cfpipePlugin } from "vite-plugin-cfpipe";
 export default defineConfig({
   plugins: [
     cfpipePlugin({
-      prefix: "hello-world",
-      domain: "faaris.tech",
+      prefix: "myapp",
+      // domain, suffix, retries & optional token inherit from config.yaml
+      domain: "example.com",
     }),
   ],
 });</code></pre>
@@ -973,32 +1001,32 @@ export default defineConfig({
       },
       collision: {
         title: "Duplicate Collision Guard",
-        toc: [{ id: "sec-col-policy", label: "Retry Policy" }],
-        markdown: `# Collision Guard\n\nChecks local credentials before routing. Retries 1-digit (3x), 2-digit (5x), then 3-digit (10x).`,
+        toc: [{ id: "sec-col-policy", label: "Configurable Retry Policy" }],
+        markdown: `# Collision Guard\n\nChecks local credentials before routing. Collision and startup retry counts are configurable in \`config.yaml\`.`,
         html: `
           <h1 class="text-2xl font-semibold tracking-tight text-white">Duplicate Collision Guard</h1>
-          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">When multiple laptops share one Cloudflare zone, <code class="font-mono text-white">cfpipe</code> inspects <code class="font-mono text-white">cloudflared tunnel list --output json</code> and verifies whether local credentials exist in <code class="font-mono text-white">~/.cloudflared/&lt;id&gt;.json</code>.</p>
-          <h2 id="sec-col-policy" class="mt-8 text-lg font-semibold text-white">Retry Policy</h2>
+          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">When multiple devices share one Cloudflare zone, <code class="font-mono text-white">cfpipe</code> inspects <code class="font-mono text-white">cloudflared tunnel list --output json</code> and verifies whether local credentials exist in <code class="font-mono text-white">~/.cloudflared/&lt;id&gt;.json</code>.</p>
+          <h2 id="sec-col-policy" class="mt-8 text-lg font-semibold text-white">Configurable Retry Policy</h2>
           <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-[#a3a3a3]">
             <li><strong class="text-white">Free</strong>: creates <code class="font-mono text-neutral-200">cfpipe-&lt;prefix&gt;</code> immediately.</li>
             <li><strong class="text-white">Mine</strong>: local credentials found — reuses the existing tunnel seamlessly.</li>
-            <li><strong class="text-white">Taken</strong>: logs conflicting tunnel ID and retries 1-digit (3×) → 2-digit (5×) → 3-digit (10×) with zero repeated numbers.</li>
+            <li><strong class="text-white">Taken</strong>: logs conflicting tunnel ID and retries random suffixes up to <code class="font-mono text-white">retries.collision</code> (configurable in <code class="font-mono text-neutral-200">config.yaml</code>) unless <code class="font-mono text-white">overwriteDns: true</code> is explicitly opted in.</li>
           </ul>
         `
       },
       "auth-services": {
         title: "Bearer Auth & Background Services",
         toc: [
-          { id: "sec-auth", label: "Optional Bearer Proxy" },
+          { id: "sec-auth", label: "Constant or Auto Bearer Token" },
           { id: "sec-svc", label: "systemd & launchd" }
         ],
-        markdown: `# Bearer Auth & Background Services\n\nAuth defaults to none. Enable with \`--auto-auth\` or \`--token\`. Install background services with \`cfpipe service install\`.`,
+        markdown: `# Bearer Auth & Background Services\n\nAuth defaults to none. Set a constant \`token\` in \`config.yaml\` or pass \`--auto-auth\` for a fresh token per run.`,
         html: `
           <h1 class="text-2xl font-semibold tracking-tight text-white">Bearer Auth &amp; Background Services</h1>
-          <h2 id="sec-auth" class="mt-8 text-lg font-semibold text-white">Optional Bearer Proxy</h2>
-          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">By default no token is required. When you pass <code class="font-mono text-white">--token &lt;secret&gt;</code> or <code class="font-mono text-white">--auto-auth</code>, <code class="font-mono text-white">cfpipe</code> starts a lightweight local reverse proxy using <code class="font-mono text-neutral-200">crypto.timingSafeEqual</code> before forwarding to your app.</p>
+          <h2 id="sec-auth" class="mt-8 text-lg font-semibold text-white">Constant or Auto Bearer Token</h2>
+          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">By default no token is required. Save a constant <code class="font-mono text-white">token</code> in <code class="font-mono text-neutral-200">config.yaml</code> (via <code class="font-mono text-white">cfpipe config set token &lt;secret&gt;</code>) to keep the exact same Bearer header across restarts, or enable <code class="font-mono text-white">--auto-auth</code> for a fresh random token per run. Checked with <code class="font-mono text-neutral-200">crypto.timingSafeEqual</code>.</p>
           <h2 id="sec-svc" class="mt-10 text-lg font-semibold text-white">systemd &amp; launchd</h2>
-          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Keep an MCP server or local API online across reboots without keeping a terminal open:</p>
+          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Keep an MCP server or local API online across reboots:</p>
           <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
             <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#e5e5e5]"><code>cfpipe service install --prefix laptop \\
   --cmd "npx -y @modelcontextprotocol/server-filesystem /workspace"
@@ -1013,24 +1041,6 @@ cfpipe service uninstall --prefix laptop</code></pre>
     let currentView = "overview";
     let currentDocKey = "installation";
     let currentMode = "port";
-
-    const PROFILE_STORAGE_KEY = "cfpipe_docs_profiles_v2";
-    const DEFAULT_PROFILES = {
-      "local-api": { mode: "port", prefix: "api", domain: "faaris.tech", suffix: "", port: "3000", cmd: "npx -y @modelcontextprotocol/server-filesystem /workspace", auth: "none", token: "", osTarget: "linux" },
-      "mcp-basic": { mode: "mcp", prefix: "laptop", domain: "faaris.tech", suffix: "", port: "auto", cmd: "npx -y @modelcontextprotocol/server-filesystem /workspace", auth: "none", token: "", osTarget: "linux" }
-    };
-
-    function loadStoredProfiles() {
-      try {
-        const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
-        if (raw) return Object.assign({}, DEFAULT_PROFILES, JSON.parse(raw));
-      } catch (_) {}
-      return Object.assign({}, DEFAULT_PROFILES);
-    }
-    let savedProfiles = loadStoredProfiles();
-    function persistProfiles() {
-      try { localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(savedProfiles)); } catch (_) {}
-    }
 
     function sanitize(raw) {
       return (raw || "app").toLowerCase().trim().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "app";
@@ -1113,7 +1123,6 @@ cfpipe service uninstall --prefix laptop</code></pre>
         btn.classList.toggle("doc-nav-active", btn.getAttribute("data-doc") === key);
       });
 
-      // Wire inner install tabs if present
       document.querySelectorAll(".doc-tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".doc-tab-btn").forEach((b) => {
@@ -1125,7 +1134,7 @@ cfpipe service uninstall --prefix laptop</code></pre>
           const codeEl = document.getElementById("doc-code-install");
           if (codeEl) {
             codeEl.textContent = btn.getAttribute("data-doc-tab") === "install-npx"
-              ? "npx cfpipe-cli 3000 --prefix api"
+              ? "npx cfpipe-cli 3000 --prefix api --domain example.com"
               : "npm install -g cfpipe-cli";
           }
         });
@@ -1135,48 +1144,41 @@ cfpipe service uninstall --prefix laptop</code></pre>
     }
 
     // ---------- PLAYGROUND ----------
-    function renderProfileSelect(selectedName) {
-      const sel = document.getElementById("inp-profile-select");
-      sel.innerHTML = "";
-      Object.keys(savedProfiles).forEach((name) => {
-        const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name;
-        if (name === selectedName) opt.selected = true;
-        sel.appendChild(opt);
-      });
-    }
-
-    function buildConfigYaml(state, profileName) {
+    function buildConfigYaml(state) {
       const lines = [
-        `# Save as config.yaml or ~/.cfpipe/profiles/${profileName || "default"}.yaml`,
-        `profile: ${profileName || "default"}`,
-        `mode: ${state.mode}`,
-        `prefix: ${state.prefix}`,
-        `domain: ${state.domain}`
+        `# ~/.cfpipe/config.yaml (generated by \`cfpipe init\`)`,
+        `domain: "${state.domain}"`,
+        `suffix: "${state.suffix}"`,
+        `retries:`,
+        `  collision: ${state.collisionRetries}`,
+        `  startup: ${state.startupRetries}`,
+        `  delayMs: 1000`,
+        `localHost: "${state.localHost}"`,
+        `protocol: ${state.protocol}`
       ];
-      if (state.suffix) lines.push(`suffix: "${state.suffix}"`);
-      if (state.mode === "mcp" || state.mode === "service") lines.push(`cmd: "${state.cmd}"`);
-      if (state.mode !== "vite" && state.port && state.port !== "auto") lines.push(`port: ${state.port}`);
-      if (state.auth === "auto") lines.push(`autoAuth: true`);
-      else if (state.auth === "custom" && state.token) lines.push(`token: "${state.token}"`);
-      if (state.mode === "service") lines.push(`serviceOs: ${state.osTarget}`);
+      if (state.auth === "custom" && state.token) {
+        lines.push(`token: "${state.token}"`, `autoAuth: false`);
+      } else if (state.auth === "auto") {
+        lines.push(`token: ""`, `autoAuth: true`);
+      } else {
+        lines.push(`token: ""`, `autoAuth: false`);
+      }
       return lines.join("\n");
     }
 
     function updateBuilder() {
       const prefix = sanitize(document.getElementById("inp-prefix").value);
-      const domain = (document.getElementById("inp-domain").value || "faaris.tech").trim();
+      const domain = (document.getElementById("inp-domain").value || "example.com").trim();
       const suffix = document.getElementById("inp-suffix").value;
       const portRaw = (document.getElementById("inp-port").value || "").trim();
       const cmd = (document.getElementById("inp-cmd").value || "npx -y @modelcontextprotocol/server-filesystem /workspace").trim();
       const auth = document.getElementById("inp-auth").value;
       const token = (document.getElementById("inp-token").value || "").trim();
       const osTarget = document.getElementById("inp-os").value;
-      const useProfile = document.getElementById("inp-use-profile").checked;
-      const typedProfile = sanitize(document.getElementById("inp-profile-name").value || "");
-      const selectedProfile = document.getElementById("inp-profile-select").value || "default";
-      const activeProfile = document.getElementById("inp-profile-name").value.trim() ? typedProfile : selectedProfile;
+      const collisionRetries = Math.max(0, parseInt(document.getElementById("inp-retries-collision").value || "5", 10) || 0);
+      const startupRetries = Math.max(0, parseInt(document.getElementById("inp-retries-startup").value || "3", 10) || 0);
+      const protocol = document.getElementById("inp-protocol").value || "auto";
+      const localHost = (document.getElementById("inp-local-host").value || "127.0.0.1").trim();
 
       document.getElementById("cmd-field").classList.toggle("hidden", currentMode !== "mcp" && currentMode !== "service");
       document.getElementById("port-field").classList.toggle("hidden", currentMode === "vite");
@@ -1190,7 +1192,7 @@ cfpipe service uninstall --prefix laptop</code></pre>
 
       const authFlag = auth === "auto" ? " --auto-auth" : auth === "custom" && token ? ` --token "${token}"` : "";
       const suffixFlag = suffix ? ` --suffix "${suffix}"` : "";
-      const domainFlag = domain === "faaris.tech" ? "" : ` --domain ${domain}`;
+      const domainFlag = ` --domain ${domain}`;
       const portFlag = portRaw && portRaw !== "auto" ? ` --port ${portRaw}` : "";
 
       const primaryLabel = document.getElementById("out-primary-label");
@@ -1200,18 +1202,14 @@ cfpipe service uninstall --prefix laptop</code></pre>
 
       if (currentMode === "port") {
         const portNum = portRaw && portRaw !== "auto" ? portRaw : "3000";
-        primaryLabel.textContent = useProfile ? "CLI Command (Using Profile)" : "CLI Command";
-        outPrimary.textContent = useProfile
-          ? `# Save once\ncfpipe config set --profile ${activeProfile} --port ${portNum} --prefix ${prefix}${domainFlag}${suffixFlag}${authFlag} --save\n\n# Load & run\ncfpipe --profile ${activeProfile}`
-          : `cfpipe ${portNum} --prefix ${prefix}${domainFlag}${suffixFlag}${authFlag}`;
+        primaryLabel.textContent = "CLI Command";
+        outPrimary.textContent = `cfpipe ${portNum} --prefix ${prefix}${domainFlag}${suffixFlag}${authFlag}`;
         secondaryLabel.textContent = "Test with curl";
         const hdr = auth === "auto" ? ` -H "Authorization: Bearer <TOKEN>"` : auth === "custom" && token ? ` -H "Authorization: Bearer ${token}"` : "";
         outSecondary.textContent = `curl -i${hdr} ${url}`;
       } else if (currentMode === "mcp") {
-        primaryLabel.textContent = useProfile ? "CLI Command (Using Profile)" : "CLI Command";
-        outPrimary.textContent = useProfile
-          ? `# Save once\ncfpipe config set --profile ${activeProfile} --cmd "${cmd}" --prefix ${prefix}${domainFlag}${suffixFlag}${portFlag}${authFlag} --save\n\n# Load & run\ncfpipe --profile ${activeProfile}`
-          : `cfpipe --cmd "${cmd}" --prefix ${prefix}${domainFlag}${suffixFlag}${portFlag}${authFlag}`;
+        primaryLabel.textContent = "CLI Command";
+        outPrimary.textContent = `cfpipe --cmd "${cmd}" --prefix ${prefix}${domainFlag}${suffixFlag}${portFlag}${authFlag}`;
         secondaryLabel.textContent = "MCP Client Config";
         const entry = { type: "http", url };
         if (auth === "auto") entry.headers = { Authorization: "Bearer <PRINTED_AUTO_TOKEN>" };
@@ -1221,10 +1219,9 @@ cfpipe service uninstall --prefix laptop</code></pre>
         primaryLabel.textContent = "vite.config.ts";
         const lines = [
           `      prefix: "${prefix}",`,
-          domain !== "faaris.tech" ? `      domain: "${domain}",` : null,
+          `      domain: "${domain}",`,
           suffix ? `      suffix: "${suffix}",` : null,
-          auth === "auto" ? `      autoAuth: true,` : auth === "custom" && token ? `      token: "${token}",` : null,
-          useProfile ? `      profile: "${activeProfile}",` : null
+          auth === "auto" ? `      autoAuth: true,` : auth === "custom" && token ? `      token: "${token}",` : null
         ].filter(Boolean);
         outPrimary.textContent = `import { defineConfig } from "vite";\nimport { cfpipePlugin } from "vite-plugin-cfpipe";\n\nexport default defineConfig({\n  plugins: [\n    cfpipePlugin({\n${lines.join("\n")}\n    }),\n  ],\n});`;
         secondaryLabel.textContent = "Install & Run";
@@ -1232,32 +1229,32 @@ cfpipe service uninstall --prefix laptop</code></pre>
       } else {
         primaryLabel.textContent = "Install Background Service";
         const svcAuth = auth === "custom" && token ? ` --token "${token}"` : "";
-        const profileArg = useProfile ? ` --profile ${activeProfile}` : "";
-        outPrimary.textContent = `cfpipe service install --prefix ${prefix} --cmd "${cmd}"${domainFlag}${suffixFlag}${portFlag}${svcAuth}${profileArg}`;
+        outPrimary.textContent = `cfpipe service install --prefix ${prefix} --cmd "${cmd}"${domainFlag}${suffixFlag}${portFlag}${svcAuth}`;
         secondaryLabel.textContent = osTarget === "linux" ? `~/.config/systemd/user/cfpipe-${prefix}.service` : `~/Library/LaunchAgents/com.cfpipe.${prefix}.plist`;
         outSecondary.textContent = osTarget === "linux"
-          ? `[Unit]\nDescription=cfpipe tunnel (${prefix})\nAfter=network-online.target\n\n[Service]\nExecStart=cfpipe --prefix ${prefix} --cmd "${cmd}"${svcAuth}${profileArg}\nRestart=always\n\n[Install]\nWantedBy=default.target`
+          ? `[Unit]\nDescription=cfpipe tunnel (${prefix})\nAfter=network-online.target\n\n[Service]\nExecStart=cfpipe --prefix ${prefix} --cmd "${cmd}"${svcAuth}\nRestart=always\n\n[Install]\nWantedBy=default.target`
           : `<plist version="1.0"><dict>\n  <key>Label</key><string>com.cfpipe.${prefix}</string>\n  <key>RunAtLoad</key><true/>\n  <key>KeepAlive</key><true/>\n</dict></plist>`;
       }
 
-      document.getElementById("out-yaml-label").textContent = `config.yaml (Profile: ${activeProfile})`;
-      document.getElementById("out-yaml").textContent = buildConfigYaml({ mode: currentMode, prefix, domain, suffix, port: portRaw, cmd, auth, token, osTarget }, activeProfile);
+      document.getElementById("out-yaml").textContent = buildConfigYaml({ domain, suffix, collisionRetries, startupRetries, protocol, localHost, auth, token });
     }
 
     function runCollisionSim() {
       const scenario = document.getElementById("sim-scenario").value;
+      const domain = (document.getElementById("inp-domain").value || "example.com").trim();
+      const maxRetries = Math.max(1, parseInt(document.getElementById("inp-retries-collision").value || "5", 10) || 5);
       const base = "laptop";
-      const lines = [`$ cfpipe --prefix ${base} 3000`];
+      const lines = [`$ cfpipe --prefix ${base} --domain ${domain} 3000`];
       if (scenario === "free") {
-        lines.push(`Checking tunnel "cfpipe-${base}"...`, `✓ Status: free — creating cfpipe-${base}`, `✓ Live: https://${base}.faaris.tech`);
+        lines.push(`Checking tunnel "cfpipe-${base}"...`, `✓ Status: free — creating cfpipe-${base}`, `✓ Live: https://${base}.${domain}`);
       } else if (scenario === "mine") {
-        lines.push(`Checking tunnel "cfpipe-${base}"...`, `✓ Local credentials found (status: mine)`, `✓ Reusing -> https://${base}.faaris.tech`);
+        lines.push(`Checking tunnel "cfpipe-${base}"...`, `✓ Local credentials found (status: mine)`, `✓ Reusing -> https://${base}.${domain}`);
       } else if (scenario === "collision-1") {
-        lines.push(`⚠ "${base}.faaris.tech" is owned by another device.`, `  [1-digit 1/3] "${base}-4" taken`, `✓ Fallback: https://${base}-7.faaris.tech`);
+        lines.push(`⚠ "${base}.${domain}" is owned by another device.`, `  [retry 1/${maxRetries}] "${base}-4" taken`, `✓ Fallback: https://${base}-7.${domain}`);
       } else if (scenario === "collision-2") {
-        lines.push(`⚠ "${base}.faaris.tech" is owned by another device.`, `  1-digit (3/3) taken, [2-digit 1/5] "${base}-41" taken`, `✓ Fallback: https://${base}-63.faaris.tech`);
+        lines.push(`⚠ "${base}.${domain}" is owned by another device.`, `  [retry 1/${maxRetries}] "${base}-4" taken, [retry 2/${maxRetries}] "${base}-41" taken`, `✓ Fallback: https://${base}-63.${domain}`);
       } else {
-        lines.push(`⚠ "${base}.faaris.tech" is owned by another device.`, `✗ Exhausted 1-digit (3/3), 2-digit (5/5), 3-digit (10/10).`, `  Tip: choose another --prefix or pass --force.`);
+        lines.push(`⚠ "${base}.${domain}" is owned by another device.`, `✗ Exhausted ${maxRetries}/${maxRetries} collision retries (config.yaml retries.collision).`, `  Tip: choose another --prefix or set overwriteDns: true.`);
       }
       document.getElementById("collision-log").textContent = lines.join("\n");
     }
@@ -1342,68 +1339,10 @@ cfpipe service uninstall --prefix laptop</code></pre>
       });
     });
 
-    ["inp-prefix", "inp-domain", "inp-suffix", "inp-port", "inp-cmd", "inp-auth", "inp-token", "inp-os", "inp-use-profile", "inp-profile-name", "inp-profile-select"].forEach((id) => {
+    ["inp-prefix", "inp-domain", "inp-suffix", "inp-port", "inp-cmd", "inp-auth", "inp-token", "inp-os", "inp-retries-collision", "inp-retries-startup", "inp-protocol", "inp-local-host"].forEach((id) => {
       const el = document.getElementById(id);
       el.addEventListener("input", updateBuilder);
       el.addEventListener("change", updateBuilder);
-    });
-
-    document.getElementById("btn-save-profile").addEventListener("click", () => {
-      const rawName = document.getElementById("inp-profile-name").value.trim() || document.getElementById("inp-profile-select").value || "default";
-      const name = sanitize(rawName);
-      savedProfiles[name] = {
-        mode: currentMode,
-        prefix: document.getElementById("inp-prefix").value,
-        domain: document.getElementById("inp-domain").value,
-        suffix: document.getElementById("inp-suffix").value,
-        port: document.getElementById("inp-port").value,
-        cmd: document.getElementById("inp-cmd").value,
-        auth: document.getElementById("inp-auth").value,
-        token: document.getElementById("inp-token").value,
-        osTarget: document.getElementById("inp-os").value
-      };
-      persistProfiles();
-      renderProfileSelect(name);
-      document.getElementById("inp-profile-name").value = name;
-      updateBuilder();
-      showToast(`Saved profile "${name}"`);
-    });
-
-    document.getElementById("btn-load-profile").addEventListener("click", () => {
-      const name = document.getElementById("inp-profile-select").value;
-      const p = savedProfiles[name];
-      if (!p) return;
-      currentMode = p.mode || "port";
-      document.querySelectorAll(".mode-btn").forEach((b) => {
-        const m = b.getAttribute("data-mode") === currentMode;
-        b.classList.toggle("pill-tab-active", m);
-        b.classList.toggle("bg-[#111]", !m);
-      });
-      document.getElementById("inp-prefix").value = p.prefix || "api";
-      document.getElementById("inp-domain").value = p.domain || "faaris.tech";
-      document.getElementById("inp-suffix").value = p.suffix || "";
-      document.getElementById("inp-port").value = p.port || "3000";
-      document.getElementById("inp-cmd").value = p.cmd || "npx -y @modelcontextprotocol/server-filesystem /workspace";
-      document.getElementById("inp-auth").value = p.auth || "none";
-      document.getElementById("inp-token").value = p.token || "";
-      document.getElementById("inp-os").value = p.osTarget || "linux";
-      document.getElementById("inp-profile-name").value = name;
-      updateBuilder();
-      showToast(`Loaded profile "${name}"`);
-    });
-
-    document.getElementById("btn-delete-profile").addEventListener("click", () => {
-      const name = document.getElementById("inp-profile-select").value;
-      if (Object.keys(savedProfiles).length <= 1) {
-        showToast("Keep at least one profile");
-        return;
-      }
-      delete savedProfiles[name];
-      persistProfiles();
-      renderProfileSelect(Object.keys(savedProfiles)[0]);
-      document.getElementById("inp-profile-name").value = "";
-      updateBuilder();
-      showToast(`Deleted "${name}"`);
     });
 
     document.getElementById("btn-download-yaml").addEventListener("click", () => {
@@ -1428,7 +1367,6 @@ cfpipe service uninstall --prefix laptop</code></pre>
     // Initial render
     renderOverviewPkg("cli");
     renderDoc("installation");
-    renderProfileSelect("local-api");
     updateBuilder();
     runAuthSim("Bearer cfpipe-demo-token");
     setView("overview");
