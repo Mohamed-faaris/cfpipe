@@ -3,573 +3,772 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cfpipe — Cloudflare Tunnel CLI, SDK & Vite Plugin</title>
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <title>cfpipe — Ship Local Ports & MCP Servers on Cloudflare</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%2264%22%20y2%3D%2264%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20stop-color%3D%22%23FB923C%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23EA580C%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22/%3E%3Crect%20x%3D%2217%22%20y%3D%2216%22%20width%3D%227%22%20height%3D%2232%22%20rx%3D%223.5%22%20fill%3D%22%23090C12%22/%3E%3Cpath%20d%3D%22M32%2019L47%2032L32%2045%22%20stroke%3D%22%23090C12%22%20stroke-width%3D%227.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ["Inter", "system-ui", "sans-serif"],
-            mono: ["JetBrains Mono", "ui-monospace", "monospace"],
-          },
-          colors: {
-            surface: "#0b1120",
-            panel: "#111827",
-            card: "#162033",
-            flare: "#f97316",
-          },
-        },
-      },
-    };
-  </script>
   <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --border: #222222;
+      --border-soft: #1a1a1a;
+      --accent: #ff5d1f;
+      --accent-soft: rgba(255, 93, 31, 0.12);
+      --text: #ededed;
+      --muted: #8a8a8a;
+    }
+    * { box-sizing: border-box; }
     body {
-      background-color: #0b1120;
-      color: #e2e8f0;
-      font-family: "Inter", system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
-    .grid-bg {
-      background-image:
-        radial-gradient(circle at 18% 12%, rgba(249, 115, 22, 0.14), transparent 36%),
-        radial-gradient(circle at 82% 18%, rgba(56, 189, 248, 0.12), transparent 38%),
-        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    .font-mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+    /* Architectural dashed side rails */
+    .rail-frame {
+      position: relative;
+      max-width: 1120px;
+      margin: 0 auto;
+      border-left: 1px dashed rgba(255, 255, 255, 0.09);
+      border-right: 1px dashed rgba(255, 255, 255, 0.09);
     }
+
+    /* Corner registration squares like Cloudflare's architectural grid */
+    .arch-box {
+      position: relative;
+      border: 1px solid var(--border);
+    }
+    .arch-box::before,
+    .arch-box::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border: 1px solid #3f3f3f;
+      background: var(--bg);
+      z-index: 5;
+    }
+    .arch-box::before { top: -4px; left: -4px; }
+    .arch-box::after { top: -4px; right: -4px; }
+    .arch-corners-b {
+      position: relative;
+    }
+    .arch-corners-b::before,
+    .arch-corners-b::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border: 1px solid #3f3f3f;
+      background: var(--bg);
+      z-index: 5;
+    }
+    .arch-corners-b::before { bottom: -4px; left: -4px; }
+    .arch-corners-b::after { bottom: -4px; right: -4px; }
+
+    /* Orange corner bracket callouts */
+    .bracket-box {
+      position: relative;
+      border: 1px dashed rgba(255, 93, 31, 0.35);
+      background: rgba(255, 93, 31, 0.04);
+    }
+    .bracket-box::before {
+      content: "";
+      position: absolute;
+      top: -1px; left: -1px;
+      width: 10px; height: 10px;
+      border-top: 2px solid var(--accent);
+      border-left: 2px solid var(--accent);
+    }
+    .bracket-box::after {
+      content: "";
+      position: absolute;
+      bottom: -1px; right: -1px;
+      width: 10px; height: 10px;
+      border-bottom: 2px solid var(--accent);
+      border-right: 2px solid var(--accent);
+    }
+
+    /* Dotted ambient background for hero chaos panel */
+    .dot-field {
+      background-image: radial-gradient(rgba(255, 93, 31, 0.28) 1px, transparent 1px);
+      background-size: 8px 8px;
+      mask-image: radial-gradient(ellipse 85% 45% at 50% 56%, #000 35%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 45% at 50% 56%, #000 35%, transparent 80%);
+    }
+
+    /* Segmented pill tabs */
+    .pill-tab-active {
+      background: var(--accent) !important;
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+
+    /* Laravel-style docs code block & tabs */
+    .doc-tab-active {
+      color: #ffffff !important;
+      border-bottom: 2px solid #ffffff !important;
+    }
+    .doc-nav-active {
+      color: var(--accent) !important;
+      border-left-color: var(--accent) !important;
+    }
+    .toc-active {
+      color: #ffffff !important;
+      border-left-color: var(--accent) !important;
+    }
+
+    /* Subtle orange glow header bar */
+    .top-glow {
+      height: 3px;
+      background: linear-gradient(90deg, #ff5d1f 0%, #ffb347 50%, #ff5d1f 100%);
+    }
+
     pre {
       scrollbar-width: thin;
-      scrollbar-color: #334155 transparent;
-    }
-    .tab-active {
-      background: rgba(249, 115, 22, 0.16);
-      color: #fdba74;
-      border-color: rgba(249, 115, 22, 0.5);
-    }
-    .pill-active {
-      background: #f97316;
-      color: #0b1120;
-      font-weight: 600;
+      scrollbar-color: #2c2c2c transparent;
     }
   </style>
 </head>
-<body class="grid-bg min-h-screen antialiased selection:bg-orange-500/30 selection:text-orange-200">
+<body class="min-h-screen selection:bg-[#ff5d1f]/30 selection:text-white">
+  <div class="top-glow w-full"></div>
+
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl border border-emerald-500/40 bg-slate-900/95 px-4 py-2.5 text-sm font-medium text-emerald-300 shadow-2xl backdrop-blur">
-    <i data-lucide="check-circle-2" class="h-4 w-4 text-emerald-400"></i>
-    <span id="toast-msg">Copied to clipboard</span>
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-2 border border-[#2a2a2a] bg-[#141414] px-3.5 py-2 font-mono text-xs text-[#ededed] opacity-0 shadow-2xl transition-all duration-200">
+    Copied to clipboard
   </div>
 
-  <!-- Navbar -->
-  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-surface/85 backdrop-blur-md">
-    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-      <a href="#top" class="flex items-center gap-2.5 text-white">
-        <span class="flex h-8 w-8 items-center justify-center shadow-lg shadow-orange-500/20"><svg class="h-8 w-8" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><defs><linearGradient id="g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><rect x="17" y="16" width="7" height="32" rx="3.5" fill="#090C12"/><path d="M32 19L47 32L32 45" stroke="#090C12" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span class="font-mono text-base font-bold tracking-tight">cfpipe</span>
-        <span class="rounded-full border border-orange-500/30 bg-orange-500/10 px-2 py-0.5 font-mono text-[11px] font-medium text-orange-300">v0.2.1</span>
-      </a>
-
-      <nav class="hidden items-center gap-6 text-sm font-medium text-slate-300 md:flex">
-        <a href="#packages" class="transition hover:text-white">Packages</a>
-        <a href="#builder" class="transition hover:text-white">Playground</a>
-        <a href="#demos" class="transition hover:text-white">Clean Demos</a>
-        <a href="#collision" class="transition hover:text-white">Collision Guard</a>
-        <a href="#setup" class="transition hover:text-white">Setup</a>
-      </nav>
-
-      <div class="flex items-center gap-2">
-        <a href="https://github.com/Mohamed-faaris/cfpipe" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white">
-          <i data-lucide="github" class="h-3.5 w-3.5"></i>
-          <span>GitHub</span>
-        </a>
-        <button id="mobile-menu-btn" type="button" aria-label="Toggle menu" class="inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-800/80 p-1.5 text-slate-200 md:hidden">
-          <i data-lucide="menu" class="h-4 w-4"></i>
+  <!-- Sticky Minimal Navbar -->
+  <header class="sticky top-0 z-40 border-b border-[#1c1c1c] bg-[#0a0a0a]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-[1280px] items-center justify-between px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-6">
+        <button id="brand-home-btn" type="button" class="flex items-center gap-2.5 text-left">
+          <svg class="h-7 w-7 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="nav-g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FB923C"/>
+                <stop offset="1" stop-color="#EA580C"/>
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="16" fill="url(#nav-g)"/>
+            <rect x="17" y="16" width="7" height="32" rx="3.5" fill="#090C12"/>
+            <path d="M32 19L47 32L32 45" stroke="#090C12" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="font-mono text-sm font-semibold tracking-tight text-white">cfpipe</span>
+          <span class="hidden border border-[#262626] bg-[#141414] px-1.5 py-0.5 font-mono text-[10px] text-[#9a9a9a] sm:inline-block">v0.2.1</span>
         </button>
+
+        <nav class="flex items-center gap-1 text-xs font-medium sm:gap-2">
+          <button type="button" data-view="overview" class="view-nav-btn rounded-md px-2.5 py-1.5 text-white transition hover:bg-white/5">Overview</button>
+          <button type="button" data-view="docs" class="view-nav-btn rounded-md px-2.5 py-1.5 text-[#8a8a8a] transition hover:bg-white/5 hover:text-white">Docs</button>
+          <button type="button" data-view="playground" class="view-nav-btn rounded-md px-2.5 py-1.5 text-[#8a8a8a] transition hover:bg-white/5 hover:text-white">Playground</button>
+        </nav>
       </div>
-    </div>
-    <div id="mobile-menu" class="hidden border-t border-slate-800 bg-surface px-4 py-3 md:hidden">
-      <div class="flex flex-col gap-2 text-sm font-medium text-slate-300">
-        <a href="#packages" class="rounded-lg px-2 py-1.5 hover:bg-slate-800">Packages</a>
-        <a href="#builder" class="rounded-lg px-2 py-1.5 hover:bg-slate-800">Playground</a>
-        <a href="#demos" class="rounded-lg px-2 py-1.5 hover:bg-slate-800">Clean Demos</a>
-        <a href="#collision" class="rounded-lg px-2 py-1.5 hover:bg-slate-800">Collision Guard</a>
-        <a href="#setup" class="rounded-lg px-2 py-1.5 hover:bg-slate-800">Setup</a>
+
+      <div class="flex items-center gap-2.5">
+        <a href="https://www.npmjs.com/package/cfpipe-cli" target="_blank" rel="noopener noreferrer" class="hidden text-xs text-[#8a8a8a] transition hover:text-white sm:inline-block">npm</a>
+        <a href="https://github.com/Mohamed-faaris/cfpipe" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-full bg-[#ff5d1f] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#ff733d]">
+          <span>GitHub</span>
+          <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
+        </a>
       </div>
     </div>
   </header>
 
-  <main id="top" class="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pt-14">
-    <!-- Hero -->
-    <section class="grid gap-8 lg:grid-cols-12 lg:items-center">
-      <div class="lg:col-span-7">
-        <div class="inline-flex items-center gap-2 rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-xs font-medium text-sky-300">
-          <i data-lucide="zap" class="h-3.5 w-3.5"></i>
-          <span>Zero Cloudflare Dashboard · Free Universal SSL · Unlimited Devices</span>
-        </div>
-        <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-          Publish local ports &amp; <span class="bg-gradient-to-r from-orange-400 to-amber-300 bg-clip-text text-transparent">MCP servers</span> in one command.
-        </h1>
-        <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-          <code class="font-mono text-orange-300">cfpipe</code> is a Tunnelmole-style monorepo built on <code class="font-mono text-slate-200">cloudflared</code>. Expose any local web port, Vite dev server, or <code class="font-mono text-slate-200">stdio</code> MCP server to your own domain with built-in Bearer auth and smart duplicate collision handling.
-        </p>
+  <!-- ========================================================= -->
+  <!-- VIEW 1: OVERVIEW (Cloudflare Architectural Dark Aesthetic) -->
+  <!-- ========================================================= -->
+  <div id="view-overview" class="view-panel">
+    <div class="rail-frame px-4 py-10 sm:px-8 sm:py-14">
 
-        <div class="mt-6 flex flex-wrap items-center gap-3">
-          <div class="flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/90 px-3.5 py-2.5 font-mono text-xs text-slate-200 sm:text-sm">
-            <span class="text-orange-400">$</span>
-            <span id="hero-install-cmd">npm install -g cfpipe-cli</span>
-            <button type="button" data-copy-target="hero-install-cmd" class="ml-2 rounded-md p-1 text-slate-400 transition hover:bg-slate-800 hover:text-white" aria-label="Copy install command">
-              <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+      <!-- Split Comparison Hero -->
+      <section class="arch-box arch-corners-b grid overflow-hidden lg:grid-cols-2">
+        <!-- Left: Chaos -->
+        <div class="relative flex min-h-[340px] flex-col justify-between overflow-hidden border-b border-[#222] bg-[#0c0c0c] p-7 sm:p-10 lg:border-b-0 lg:border-r">
+          <div class="dot-field pointer-events-none absolute inset-0"></div>
+          <div class="relative z-10 text-center">
+            <div class="mx-auto inline-flex items-center gap-1.5 border border-[#2a2a2a] bg-[#141414]/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#a3a3a3]">
+              <i data-lucide="alert-triangle" class="h-3 w-3 text-amber-400"></i>
+              <span>Status: Manual Config Drift</span>
+            </div>
+            <h1 class="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              Fighting tunnels<br />by hand
+            </h1>
+          </div>
+
+          <!-- Layered friction cards -->
+          <div class="relative z-10 mx-auto mt-8 w-full max-w-sm space-y-2.5">
+            <div class="border border-[#262626] bg-[#121212]/95 px-3.5 py-2.5 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="rounded bg-rose-500/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-rose-400">ERR</span>
+                <span class="font-medium text-neutral-200">~/.cloudflared/config.yml conflict</span>
+              </div>
+              <p class="mt-1 font-mono text-[11px] text-[#737373]">Default ingress overwrote active tunnel route</p>
+            </div>
+            <div class="ml-4 border border-[#262626] bg-[#121212]/95 px-3.5 py-2.5 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-400">DNS</span>
+                <span class="font-medium text-neutral-200">Duplicate subdomain collision</span>
+              </div>
+              <p class="mt-1 font-mono text-[11px] text-[#737373]">Another device already owns laptop.faaris.tech</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Shipping with cfpipe (Solid Electric Orange) -->
+        <div class="relative flex min-h-[340px] flex-col items-center justify-between bg-[#ff5d1f] p-7 text-center sm:p-10">
+          <div class="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dotted border-white/35"></div>
+          <div class="relative z-10">
+            <span class="inline-block rounded-full border border-white/30 bg-white/10 px-3 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white/90">Zero Dashboard · Free SSL</span>
+            <h2 class="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              Shipping with<br />cfpipe
+            </h2>
+          </div>
+
+          <div class="relative z-10 my-6 flex items-center gap-2 rounded-lg border border-white/35 bg-white/15 px-4 py-2.5 font-mono text-xs font-medium text-white backdrop-blur-sm sm:text-sm">
+            <i data-lucide="check" class="h-4 w-4 text-white"></i>
+            <span>Live at https://api.faaris.tech</span>
+          </div>
+
+          <div class="relative z-10 flex w-full max-w-md flex-col items-center gap-2.5 sm:flex-row sm:justify-center">
+            <button id="hero-copy-install" type="button" class="inline-flex w-full items-center justify-between gap-3 rounded-lg bg-[#0a0a0a] px-4 py-2.5 font-mono text-xs text-white transition hover:bg-[#171717] sm:w-auto">
+              <span><span class="text-[#ff5d1f]">$</span> npm i -g cfpipe-cli</span>
+              <i data-lucide="copy" class="h-3.5 w-3.5 text-[#8a8a8a]"></i>
+            </button>
+            <button id="hero-open-docs" type="button" class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/40 bg-white px-4 py-2.5 text-xs font-semibold text-[#0a0a0a] transition hover:bg-white/90 sm:w-auto">
+              <span>Read Docs</span>
+              <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
             </button>
           </div>
-          <a href="#builder" class="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-orange-500/20 transition hover:bg-orange-400">
-            <span>Open Playground</span>
-            <i data-lucide="arrow-right" class="h-4 w-4"></i>
-          </a>
         </div>
-      </div>
+      </section>
 
-      <!-- Architecture Flow Card -->
-      <div class="lg:col-span-5">
-        <div class="rounded-2xl border border-slate-800 bg-panel/90 p-5 shadow-2xl">
-          <div class="mb-3 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-400">
-            <span>How Traffic Flows</span>
-            <span class="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] text-emerald-300">HTTPS Edge</span>
-          </div>
-          <div class="space-y-3 text-xs sm:text-sm">
-            <div class="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/80 p-3">
-              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-300">
-                <i data-lucide="globe" class="h-4 w-4"></i>
-              </div>
-              <div class="min-w-0">
-                <div class="font-semibold text-white">AI Client or Browser</div>
-                <div class="truncate font-mono text-xs text-sky-300">https://laptop-mcp.faaris.tech/mcp</div>
-              </div>
-            </div>
-            <div class="flex justify-center text-slate-500">
-              <i data-lucide="arrow-down" class="h-4 w-4"></i>
-            </div>
-            <div class="flex items-center gap-3 rounded-xl border border-orange-500/30 bg-orange-500/5 p-3">
-              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-orange-500/20 text-orange-300">
-                <i data-lucide="shield-check" class="h-4 w-4"></i>
-              </div>
-              <div class="min-w-0">
-                <div class="font-semibold text-white">Cloudflare Tunnel + Local Bearer Proxy</div>
-                <div class="text-xs text-slate-400">Isolated per-tunnel config · timing-safe auth check</div>
-              </div>
-            </div>
-            <div class="flex justify-center text-slate-500">
-              <i data-lucide="arrow-down" class="h-4 w-4"></i>
-            </div>
-            <div class="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/80 p-3">
-              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-300">
-                <i data-lucide="terminal" class="h-4 w-4"></i>
-              </div>
-              <div class="min-w-0">
-                <div class="font-semibold text-white">Your Local Server or MCP Process</div>
-                <div class="text-xs text-slate-400">Vite (:5173), API (:3000), or <code class="font-mono text-slate-300">supergateway</code> stdio bridge</div>
-              </div>
-            </div>
+      <!-- Section 2: Segmented Pill Switcher (Packages) -->
+      <section class="mt-20">
+        <div class="text-center">
+          <h2 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">One toolkit for every local tunnel</h2>
+          <p class="mt-2 text-sm text-[#8a8a8a]">(Suffix and Bearer token default to none. Opt in only when you need them.)</p>
+
+          <!-- Pill Bar -->
+          <div class="mt-7 inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-[#242424] bg-[#111111] p-1">
+            <button type="button" data-pkg="cli" class="pkg-pill pill-tab-active inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs text-[#a3a3a3] transition hover:text-white">
+              <i data-lucide="terminal" class="h-3.5 w-3.5"></i>
+              <span>cfpipe-cli</span>
+            </button>
+            <button type="button" data-pkg="sdk" class="pkg-pill inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs text-[#a3a3a3] transition hover:text-white">
+              <i data-lucide="code-2" class="h-3.5 w-3.5"></i>
+              <span>cfpipe-sdk</span>
+            </button>
+            <button type="button" data-pkg="vite" class="pkg-pill inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs text-[#a3a3a3] transition hover:text-white">
+              <i data-lucide="zap" class="h-3.5 w-3.5"></i>
+              <span>vite-plugin-cfpipe</span>
+            </button>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- 3 Packages Explorer -->
-    <section id="packages" class="mt-16 scroll-mt-20">
-      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h2 class="text-2xl font-bold text-white sm:text-3xl">The 3 Packages</h2>
-          <p class="mt-1 text-sm text-slate-400">All published publicly on npm from one TypeScript monorepo. Click any package to inspect its API and use cases.</p>
+        <!-- Architectural Grid Box for Package Details -->
+        <div class="arch-box arch-corners-b mt-8 bg-[#0c0c0c]">
+          <!-- Top Row: Description + Live Code -->
+          <div class="grid border-b border-[#222] lg:grid-cols-12">
+            <div class="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5 lg:border-r lg:border-[#222]">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span id="ov-pkg-name" class="font-mono text-base font-semibold text-white">cfpipe-cli</span>
+                  <span id="ov-pkg-badge" class="border border-[#262626] bg-[#151515] px-2 py-0.5 font-mono text-[10px] text-[#ff5d1f]">Binary: cfpipe</span>
+                </div>
+                <p id="ov-pkg-desc" class="mt-3 text-sm leading-relaxed text-[#9a9a9a]"></p>
+                <ul id="ov-pkg-bullets" class="mt-5 space-y-2 text-xs text-[#cfcfcf]"></ul>
+              </div>
+              <div class="mt-6 flex items-center justify-between border border-[#222] bg-[#111] px-3 py-2 font-mono text-xs">
+                <code id="ov-pkg-install" class="text-[#ededed]">npm install -g cfpipe-cli</code>
+                <button type="button" data-copy-target="ov-pkg-install" class="text-[#8a8a8a] transition hover:text-white">Copy</button>
+              </div>
+            </div>
+            <div class="p-6 sm:p-8 lg:col-span-7">
+              <div class="mb-2 flex items-center justify-between">
+                <span id="ov-pkg-code-label" class="font-mono text-[11px] uppercase tracking-wider text-[#737373]">Quick Start</span>
+                <button type="button" data-copy-target="ov-pkg-code" class="border border-[#262626] bg-[#141414] px-2.5 py-1 font-mono text-[11px] text-[#a3a3a3] transition hover:border-[#404040] hover:text-white">Copy</button>
+              </div>
+              <pre class="overflow-x-auto border border-[#1f1f1f] bg-[#080808] p-4 font-mono text-xs leading-relaxed text-[#e5e5e5]"><code id="ov-pkg-code"></code></pre>
+            </div>
+          </div>
+
+          <!-- Bottom Row: Two-Column Comparison (Direct vs Profile/Auth — inspired by Free vs Paid panel) -->
+          <div class="grid md:grid-cols-2">
+            <!-- Left: Zero-Flag Default -->
+            <div class="border-b border-[#222] p-6 sm:p-8 md:border-b-0 md:border-r">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-xl font-semibold text-white">Zero-Flag Default</h3>
+                  <p class="mt-0.5 text-xs text-[#8a8a8a]">No suffix, no token, no config file required</p>
+                </div>
+                <button type="button" data-jump-view="playground" class="rounded-full border border-[#2a2a2a] bg-[#141414] px-3 py-1 text-xs text-[#cfcfcf] transition hover:border-[#444] hover:text-white">Try it</button>
+              </div>
+              <div class="mt-5 grid grid-cols-2 gap-3 border border-[#1f1f1f] bg-[#0a0a0a] p-4">
+                <div class="border border-[#1d1d1d] bg-[#101010] p-3">
+                  <div class="font-mono text-sm font-semibold text-white">""</div>
+                  <div class="mt-0.5 text-[11px] text-[#737373]">/ default suffix</div>
+                </div>
+                <div class="border border-[#1d1d1d] bg-[#101010] p-3">
+                  <div class="font-mono text-sm font-semibold text-white">none</div>
+                  <div class="mt-0.5 text-[11px] text-[#737373]">/ default Bearer token</div>
+                </div>
+                <div class="border border-[#1d1d1d] bg-[#101010] p-3">
+                  <div class="font-mono text-sm font-semibold text-white">18 tries</div>
+                  <div class="mt-0.5 text-[11px] text-[#737373]">/ collision fallback</div>
+                </div>
+                <div class="border border-[#1d1d1d] bg-[#101010] p-3">
+                  <div class="font-mono text-sm font-semibold text-white">Isolated</div>
+                  <div class="mt-0.5 text-[11px] text-[#737373]">/ per-tunnel config</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Optional Profiles & Auth (Orange Accent Box) -->
+            <div class="p-6 sm:p-8">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-xl font-semibold text-[#ff5d1f]">Optional Profiles &amp; Auth</h3>
+                  <p class="mt-0.5 text-xs text-[#ff5d1f]/80">Save config.yaml profiles &amp; opt-in Bearer protection</p>
+                </div>
+                <button type="button" data-jump-view="docs" class="rounded-full border border-[#2a2a2a] bg-[#141414] px-3 py-1 text-xs text-[#cfcfcf] transition hover:border-[#444] hover:text-white">See docs</button>
+              </div>
+              <div class="mt-5 space-y-3 border border-[#ff5d1f]/35 bg-[#ff5d1f]/[0.06] p-4">
+                <div class="border border-[#ff5d1f]/25 bg-[#1c100a]/80 p-3">
+                  <div class="font-mono text-xs font-semibold text-[#ff8757]">cfpipe config set --profile work --save</div>
+                  <div class="mt-0.5 text-[11px] text-[#c27858]">/ saves reusable ~/.cfpipe/profiles/work.yaml or ./config.yaml</div>
+                </div>
+                <div class="border border-[#ff5d1f]/25 bg-[#1c100a]/80 p-3">
+                  <div class="font-mono text-xs font-semibold text-[#ff8757]">cfpipe --profile work --auto-auth</div>
+                  <div class="mt-0.5 text-[11px] text-[#c27858]">/ optional profile load + timing-safe Bearer reverse proxy</div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="inline-flex rounded-xl border border-slate-800 bg-panel p-1" role="tablist">
-          <button type="button" data-pkg-tab="cli" class="pkg-tab tab-active rounded-lg border border-transparent px-3 py-1.5 text-xs font-semibold transition">cfpipe-cli</button>
-          <button type="button" data-pkg-tab="sdk" class="pkg-tab rounded-lg border border-transparent px-3 py-1.5 text-xs font-semibold text-slate-400 transition hover:text-white">cfpipe-sdk</button>
-          <button type="button" data-pkg-tab="vite" class="pkg-tab rounded-lg border border-transparent px-3 py-1.5 text-xs font-semibold text-slate-400 transition hover:text-white">vite-plugin-cfpipe</button>
+      </section>
+
+      <!-- Section 3: Architecture Callouts + 3-Col Feature Grid (Inspired by Region: Earth) -->
+      <section class="mt-20">
+        <div class="text-center">
+          <h2 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Localhost: Everywhere</h2>
+          <p class="mt-2 text-sm text-[#8a8a8a]">One command from your laptop to Cloudflare's global edge — without touching DNS records.</p>
         </div>
-      </div>
 
-      <div id="pkg-detail-card" class="mt-5 grid gap-6 rounded-2xl border border-slate-800 bg-panel/90 p-5 sm:p-6 lg:grid-cols-12">
-        <!-- Populated by JS -->
-      </div>
-    </section>
+        <div class="mt-8 grid gap-4 md:grid-cols-2">
+          <div class="bracket-box p-5">
+            <div class="font-mono text-xs font-semibold text-[#ff5d1f]">Zero Config Collisions</div>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#cfcfcf]">Writes an isolated <code class="font-mono text-white">~/.cfpipe/configs/&lt;tunnel&gt;.yml</code> per tunnel and passes <code class="font-mono text-white">--config</code> explicitly—never clobbering existing <code class="font-mono text-white">~/.cloudflared/config.yml</code> setups.</p>
+          </div>
+          <div class="bracket-box p-5">
+            <div class="font-mono text-xs font-semibold text-[#ff5d1f]">1-Digit → 2-Digit → 3-Digit Guard</div>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#cfcfcf]">If another device already owns a prefix, <code class="font-mono text-white">cfpipe</code> detects missing local credentials and retries 1-digit (3×), 2-digit (5×), then 3-digit (10×) suffixes with zero duplicates.</p>
+          </div>
+        </div>
 
-    <!-- Interactive Playground / Command Builder -->
-    <section id="builder" class="mt-16 scroll-mt-20">
-      <div class="mb-5">
-        <h2 class="text-2xl font-bold text-white sm:text-3xl">Interactive Command &amp; Config Builder</h2>
-        <p class="mt-1 text-sm text-slate-400">Configure your setup below and grab the exact CLI command, config file, or MCP client JSON.</p>
-      </div>
+        <div class="arch-box arch-corners-b mt-6 grid divide-y divide-[#222] bg-[#0c0c0c] md:grid-cols-3 md:divide-x md:divide-y-0">
+          <div class="p-6">
+            <i data-lucide="globe" class="h-4 w-4 text-[#a3a3a3]"></i>
+            <h3 class="mt-3 text-sm font-semibold text-white">Any local port or Vite app</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Expose Express, FastAPI, Rust, or drop <code class="font-mono text-neutral-300">cfpipePlugin()</code> into <code class="font-mono text-neutral-300">vite.config.ts</code> for automatic HTTPS on <code class="font-mono text-neutral-300">npm run dev</code>.</p>
+          </div>
+          <div class="p-6">
+            <i data-lucide="radio" class="h-4 w-4 text-[#a3a3a3]"></i>
+            <h3 class="mt-3 text-sm font-semibold text-white">Stdio MCP to Streamable HTTP</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Pass <code class="font-mono text-neutral-300">--cmd</code> to wrap any stdio MCP server via <code class="font-mono text-neutral-300">supergateway</code> and print ready-to-paste client JSON.</p>
+          </div>
+          <div class="p-6">
+            <i data-lucide="shield-check" class="h-4 w-4 text-[#a3a3a3]"></i>
+            <h3 class="mt-3 text-sm font-semibold text-white">Explicit preflight &amp; services</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Fail-fast <code class="font-mono text-neutral-300">cfpipe doctor</code> diagnostics plus <code class="font-mono text-neutral-300">cfpipe service install</code> for Linux systemd &amp; macOS launchd.</p>
+          </div>
+        </div>
+      </section>
 
-      <div class="grid gap-6 lg:grid-cols-12">
-        <!-- Controls -->
-        <div class="space-y-4 rounded-2xl border border-slate-800 bg-panel/90 p-5 lg:col-span-5">
+      <!-- Section 4: One-Time Setup & Preflight -->
+      <section class="mt-20">
+        <div class="mb-6">
+          <h2 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">One-Time Setup &amp; Preflight</h2>
+          <p class="mt-1 text-sm text-[#8a8a8a]">Install <code class="font-mono text-neutral-300">cloudflared</code> from Cloudflare's official guide, then authenticate once right here.</p>
+        </div>
+
+        <div class="arch-box arch-corners-b grid divide-y divide-[#222] bg-[#0c0c0c] md:grid-cols-3 md:divide-x md:divide-y-0">
+          <div class="flex flex-col justify-between p-6">
+            <div>
+              <div class="font-mono text-xs text-[#ff5d1f]">01 / INSTALL</div>
+              <h3 class="mt-2 text-sm font-semibold text-white">Install cloudflared</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Required once per machine. Follow Cloudflare's official installation guide for your OS:</p>
+            </div>
+            <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center justify-center gap-1.5 border border-[#ff5d1f]/40 bg-[#ff5d1f]/10 px-3 py-2 font-mono text-xs font-medium text-[#ff8757] transition hover:bg-[#ff5d1f]/20 hover:text-white">
+              <i data-lucide="external-link" class="h-3.5 w-3.5"></i>
+              <span>cloudflared Downloads</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col justify-between p-6">
+            <div>
+              <div class="font-mono text-xs text-[#ff5d1f]">02 / LOGIN</div>
+              <h3 class="mt-2 text-sm font-semibold text-white">Authorize Domain Once</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Saves <code class="font-mono text-neutral-300">~/.cloudflared/cert.pem</code> locally so you never need the dashboard again.</p>
+            </div>
+            <div class="mt-4 flex items-center justify-between border border-[#222] bg-[#080808] px-3 py-2 font-mono text-xs">
+              <code id="setup-login-cmd" class="text-[#ededed]">cloudflared tunnel login</code>
+              <button type="button" data-copy-target="setup-login-cmd" class="text-[#8a8a8a] hover:text-white">Copy</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col justify-between p-6">
+            <div>
+              <div class="font-mono text-xs text-[#ff5d1f]">03 / VERIFY</div>
+              <h3 class="mt-2 text-sm font-semibold text-white">Run Preflight Doctor</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Verifies Node 18+, <code class="font-mono text-neutral-300">cloudflared</code>, and <code class="font-mono text-neutral-300">cert.pem</code> in one command.</p>
+            </div>
+            <div class="mt-4 flex items-center justify-between border border-[#222] bg-[#080808] px-3 py-2 font-mono text-xs">
+              <code id="setup-doctor-cmd" class="text-emerald-400">cfpipe doctor</code>
+              <button type="button" data-copy-target="setup-doctor-cmd" class="text-[#8a8a8a] hover:text-white">Copy</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: DOCS (Laravel 13.x 3-Column Documentation Layout) -->
+  <!-- ========================================================= -->
+  <div id="view-docs" class="view-panel hidden">
+    <div class="mx-auto grid max-w-[1280px] lg:grid-cols-12">
+      <!-- Left Sidebar -->
+      <aside class="border-b border-[#1c1c1c] p-4 sm:px-6 lg:col-span-3 lg:min-h-[calc(100vh-57px)] lg:border-b-0 lg:border-r lg:py-8">
+        <div class="relative">
+          <i data-lucide="search" class="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#666]"></i>
+          <input id="docs-search" type="text" placeholder="Search docs..." class="w-full rounded-md border border-[#242424] bg-[#111] py-2 pl-8 pr-12 text-xs text-white placeholder-[#666] focus:border-[#ff5d1f] focus:outline-none" />
+          <span class="pointer-events-none absolute right-2.5 top-2 rounded border border-[#2a2a2a] px-1.5 py-0.5 font-mono text-[10px] text-[#666]">Ctrl K</span>
+        </div>
+
+        <nav id="docs-sidebar-nav" class="mt-6 space-y-6 text-xs">
           <div>
-            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">Mode</label>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" data-mode="mcp" class="mode-btn pill-active rounded-lg border border-slate-700 px-3 py-2 text-xs transition">Stdio MCP Server</button>
-              <button type="button" data-mode="port" class="mode-btn rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-300 transition hover:border-slate-500">Local HTTP Port</button>
-              <button type="button" data-mode="vite" class="mode-btn rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-300 transition hover:border-slate-500">Vite Plugin</button>
-              <button type="button" data-mode="service" class="mode-btn rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-300 transition hover:border-slate-500">Background Service</button>
+            <div class="mb-2 font-semibold text-white">Getting Started</div>
+            <ul class="space-y-1 border-l border-[#222]">
+              <li><button type="button" data-doc="installation" class="doc-nav-item doc-nav-active -ml-px block w-full border-l border-transparent py-1 pl-3 text-left text-[#8a8a8a] transition hover:text-white">Installation &amp; Login</button></li>
+              <li><button type="button" data-doc="profiles" class="doc-nav-item -ml-px block w-full border-l border-transparent py-1 pl-3 text-left text-[#8a8a8a] transition hover:text-white">Profiles (config.yaml)</button></li>
+            </ul>
+          </div>
+          <div>
+            <div class="mb-2 font-semibold text-white">Packages</div>
+            <ul class="space-y-1 border-l border-[#222]">
+              <li><button type="button" data-doc="cli" class="doc-nav-item -ml-px block w-full border-l border-transparent py-1 pl-3 text-left text-[#8a8a8a] transition hover:text-white">cfpipe-cli</button></li>
+              <li><button type="button" data-doc="sdk" class="doc-nav-item -ml-px block w-full border-l border-transparent py-1 pl-3 text-left text-[#8a8a8a] transition hover:text-white">cfpipe-sdk</button></li>
+              <li><button type="button" data-doc="vite" class="doc-nav-item -ml-px block w-full border-l border-transparent py-1 pl-3 text-left text-[#8a8a8a] transition hover:text-white">vite-plugin-cfpipe</button></li>
+            </ul>
+          </div>
+          <div>
+            <div class="mb-2 font-semibold text-white">Architecture &amp; Guides</div>
+            <ul class="space-y-1 border-l border-[#222]">
+              <li><button type="button" data-doc="collision" class="doc-nav-item -ml-px block w-full border-l border-transparent py-1 pl-3 text-left text-[#8a8a8a] transition hover:text-white">Collision Guard</button></li>
+              <li><button type="button" data-doc="auth-services" class="doc-nav-item -ml-px block w-full border-l border-transparent py-1 pl-3 text-left text-[#8a8a8a] transition hover:text-white">Bearer Auth &amp; Services</button></li>
+            </ul>
+          </div>
+        </nav>
+      </aside>
+
+      <!-- Center Content -->
+      <main id="docs-content" class="px-5 py-8 sm:px-10 lg:col-span-7">
+        <!-- Populated dynamically by JS -->
+      </main>
+
+      <!-- Right TOC Sidebar -->
+      <aside class="hidden p-8 lg:col-span-2 lg:block">
+        <div class="sticky top-20">
+          <button id="btn-copy-doc-md" type="button" class="inline-flex items-center gap-1.5 text-xs text-[#8a8a8a] transition hover:text-white">
+            <i data-lucide="file-text" class="h-3.5 w-3.5"></i>
+            <span>Copy as markdown</span>
+          </button>
+          <div class="mt-6 font-mono text-[10px] uppercase tracking-wider text-[#666]">On This Page</div>
+          <ul id="docs-toc" class="mt-3 space-y-2 border-l border-[#222] text-xs"></ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 3: PLAYGROUND (Interactive Command + config.yaml)    -->
+  <!-- ========================================================= -->
+  <div id="view-playground" class="view-panel hidden">
+    <div class="rail-frame px-4 py-10 sm:px-8 sm:py-12">
+      <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <div class="font-mono text-xs uppercase tracking-wider text-[#ff5d1f]">Interactive Workbench</div>
+          <h2 class="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">Command, Profile &amp; Collision Playground</h2>
+          <p class="mt-1 text-sm text-[#8a8a8a]">Suffix and token default to none. Save reusable <code class="font-mono text-neutral-300">config.yaml</code> profiles or test collision &amp; auth behavior.</p>
+        </div>
+      </div>
+
+      <div class="arch-box arch-corners-b grid bg-[#0c0c0c] lg:grid-cols-12">
+        <!-- Controls -->
+        <div class="space-y-4 border-b border-[#222] p-5 sm:p-6 lg:col-span-5 lg:border-b-0 lg:border-r">
+          <div>
+            <label class="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#737373]">Mode</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-mode="port" class="mode-btn pill-tab-active rounded border border-[#262626] px-3 py-2 text-xs text-[#a3a3a3] transition">Local Port</button>
+              <button type="button" data-mode="mcp" class="mode-btn rounded border border-[#262626] bg-[#111] px-3 py-2 text-xs text-[#a3a3a3] transition hover:text-white">Stdio MCP</button>
+              <button type="button" data-mode="vite" class="mode-btn rounded border border-[#262626] bg-[#111] px-3 py-2 text-xs text-[#a3a3a3] transition hover:text-white">Vite Plugin</button>
+              <button type="button" data-mode="service" class="mode-btn rounded border border-[#262626] bg-[#111] px-3 py-2 text-xs text-[#a3a3a3] transition hover:text-white">Background Service</button>
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label for="inp-prefix" class="mb-1 block text-xs font-medium text-slate-300">Prefix</label>
-              <input id="inp-prefix" type="text" value="laptop" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-sm text-white focus:border-orange-500 focus:outline-none" />
+              <label for="inp-prefix" class="mb-1 block text-xs text-[#a3a3a3]">Prefix</label>
+              <input id="inp-prefix" type="text" value="api" class="w-full rounded border border-[#262626] bg-[#111] px-3 py-2 font-mono text-xs text-white focus:border-[#ff5d1f] focus:outline-none" />
             </div>
             <div>
-              <label for="inp-domain" class="mb-1 block text-xs font-medium text-slate-300">Domain</label>
-              <input id="inp-domain" type="text" value="faaris.tech" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-sm text-white focus:border-orange-500 focus:outline-none" />
+              <label for="inp-domain" class="mb-1 block text-xs text-[#a3a3a3]">Domain</label>
+              <input id="inp-domain" type="text" value="faaris.tech" class="w-full rounded border border-[#262626] bg-[#111] px-3 py-2 font-mono text-xs text-white focus:border-[#ff5d1f] focus:outline-none" />
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label for="inp-suffix" class="mb-1 block text-xs font-medium text-slate-300">Suffix</label>
-              <select id="inp-suffix" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-sm text-white focus:border-orange-500 focus:outline-none">
+              <label for="inp-suffix" class="mb-1 block text-xs text-[#a3a3a3]">Suffix</label>
+              <select id="inp-suffix" class="w-full rounded border border-[#262626] bg-[#111] px-3 py-2 font-mono text-xs text-white focus:border-[#ff5d1f] focus:outline-none">
                 <option value="" selected>(none — default)</option>
                 <option value="-mcp">-mcp</option>
                 <option value="-dev">-dev</option>
               </select>
             </div>
             <div id="port-field">
-              <label for="inp-port" class="mb-1 block text-xs font-medium text-slate-300">Local Port</label>
-              <input id="inp-port" type="text" value="auto" placeholder="auto or 3000" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-sm text-white focus:border-orange-500 focus:outline-none" />
+              <label for="inp-port" class="mb-1 block text-xs text-[#a3a3a3]">Local Port</label>
+              <input id="inp-port" type="text" value="3000" placeholder="3000 or auto" class="w-full rounded border border-[#262626] bg-[#111] px-3 py-2 font-mono text-xs text-white focus:border-[#ff5d1f] focus:outline-none" />
             </div>
           </div>
 
-          <div id="cmd-field">
-            <label for="inp-cmd" class="mb-1 block text-xs font-medium text-slate-300">Stdio MCP Command</label>
-            <input id="inp-cmd" type="text" value="npx -y @modelcontextprotocol/server-filesystem /workspace" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs text-white focus:border-orange-500 focus:outline-none" />
+          <div id="cmd-field" class="hidden">
+            <label for="inp-cmd" class="mb-1 block text-xs text-[#a3a3a3]">Stdio MCP Command</label>
+            <input id="inp-cmd" type="text" value="npx -y @modelcontextprotocol/server-filesystem /workspace" class="w-full rounded border border-[#262626] bg-[#111] px-3 py-2 font-mono text-xs text-white focus:border-[#ff5d1f] focus:outline-none" />
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label for="inp-auth" class="mb-1 block text-xs font-medium text-slate-300">Bearer Auth</label>
-              <select id="inp-auth" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-orange-500 focus:outline-none">
+              <label for="inp-auth" class="mb-1 block text-xs text-[#a3a3a3]">Bearer Auth</label>
+              <select id="inp-auth" class="w-full rounded border border-[#262626] bg-[#111] px-3 py-2 text-xs text-white focus:border-[#ff5d1f] focus:outline-none">
                 <option value="none" selected>None (default)</option>
                 <option value="auto">--auto-auth</option>
                 <option value="custom">Custom --token</option>
               </select>
             </div>
             <div id="token-field" class="hidden">
-              <label for="inp-token" class="mb-1 block text-xs font-medium text-slate-300">Secret Token</label>
-              <input id="inp-token" type="text" value="" placeholder="optional secret token" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-sm text-white focus:border-orange-500 focus:outline-none" />
+              <label for="inp-token" class="mb-1 block text-xs text-[#a3a3a3]">Secret Token</label>
+              <input id="inp-token" type="text" value="" placeholder="optional secret" class="w-full rounded border border-[#262626] bg-[#111] px-3 py-2 font-mono text-xs text-white focus:border-[#ff5d1f] focus:outline-none" />
             </div>
             <div id="os-field" class="hidden">
-              <label for="inp-os" class="mb-1 block text-xs font-medium text-slate-300">Service OS</label>
-              <select id="inp-os" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-orange-500 focus:outline-none">
+              <label for="inp-os" class="mb-1 block text-xs text-[#a3a3a3]">Service OS</label>
+              <select id="inp-os" class="w-full rounded border border-[#262626] bg-[#111] px-3 py-2 text-xs text-white focus:border-[#ff5d1f] focus:outline-none">
                 <option value="linux">Linux (systemd --user)</option>
                 <option value="darwin">macOS (launchd)</option>
               </select>
             </div>
           </div>
 
-          <!-- Optional Config Profile (config.yaml) -->
-          <div class="space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Profiles (config.yaml — Optional)</span>
-              <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs text-slate-300">
-                <input id="inp-use-profile" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-600 bg-slate-900 accent-orange-500" />
+          <!-- Optional Profile Manager -->
+          <div class="space-y-2.5 border border-[#222] bg-[#090909] p-3.5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-[#8a8a8a]">Profiles (config.yaml — Optional)</span>
+              <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs text-[#cfcfcf]">
+                <input id="inp-use-profile" type="checkbox" class="h-3.5 w-3.5 accent-[#ff5d1f]" />
                 <span>Use in CLI</span>
               </label>
             </div>
-
-            <div class="flex gap-2">
-              <select id="inp-profile-select" class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-white focus:border-orange-500 focus:outline-none"></select>
-              <button id="btn-load-profile" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-orange-500/60 hover:text-white">Load</button>
-              <button id="btn-delete-profile" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-rose-300 transition hover:border-rose-500/60 hover:text-rose-200">Delete</button>
+            <div class="flex gap-1.5">
+              <select id="inp-profile-select" class="min-w-0 flex-1 rounded border border-[#262626] bg-[#111] px-2.5 py-1.5 font-mono text-xs text-white focus:border-[#ff5d1f] focus:outline-none"></select>
+              <button id="btn-load-profile" type="button" class="rounded border border-[#2a2a2a] bg-[#161616] px-2.5 py-1.5 text-xs text-[#d4d4d4] hover:border-[#444] hover:text-white">Load</button>
+              <button id="btn-delete-profile" type="button" class="rounded border border-[#2a2a2a] bg-[#161616] px-2.5 py-1.5 text-xs text-rose-400 hover:border-rose-500/50">Del</button>
             </div>
-
-            <div class="flex gap-2">
-              <input id="inp-profile-name" type="text" value="" placeholder="profile name (e.g. work)" class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-white focus:border-orange-500 focus:outline-none" />
-              <button id="btn-save-profile" type="button" class="rounded-lg bg-orange-500/90 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-orange-400">Save Profile</button>
+            <div class="flex gap-1.5">
+              <input id="inp-profile-name" type="text" value="" placeholder="profile name (e.g. work)" class="min-w-0 flex-1 rounded border border-[#262626] bg-[#111] px-2.5 py-1.5 font-mono text-xs text-white focus:border-[#ff5d1f] focus:outline-none" />
+              <button id="btn-save-profile" type="button" class="rounded bg-[#ff5d1f] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#ff733d]">Save</button>
             </div>
           </div>
         </div>
 
         <!-- Output -->
-        <div class="flex flex-col gap-4 rounded-2xl border border-slate-800 bg-panel/90 p-5 lg:col-span-7">
-          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5">
-            <div class="flex items-center gap-2 text-xs font-medium text-emerald-300">
+        <div class="flex flex-col gap-4 p-5 sm:p-6 lg:col-span-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 border border-emerald-500/30 bg-emerald-500/[0.07] px-3.5 py-2">
+            <div class="flex items-center gap-2 font-mono text-[11px] text-emerald-400">
               <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
-              <span>Resolved Public URL</span>
+              <span>RESOLVED URL</span>
             </div>
-            <code id="out-url" class="break-all font-mono text-xs font-semibold text-white sm:text-sm">https://laptop.faaris.tech/mcp</code>
+            <code id="out-url" class="break-all font-mono text-xs font-semibold text-white">https://api.faaris.tech</code>
           </div>
 
           <div>
             <div class="mb-1.5 flex items-center justify-between">
-              <span id="out-primary-label" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Run Command</span>
-              <button type="button" data-copy-target="out-primary" class="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:text-white">
-                <i data-lucide="copy" class="h-3 w-3"></i>
-                <span>Copy</span>
-              </button>
+              <span id="out-primary-label" class="font-mono text-[11px] uppercase tracking-wider text-[#737373]">CLI Command</span>
+              <button type="button" data-copy-target="out-primary" class="border border-[#262626] bg-[#141414] px-2.5 py-1 font-mono text-[11px] text-[#a3a3a3] hover:text-white">Copy</button>
             </div>
-            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-orange-200"><code id="out-primary"></code></pre>
+            <pre class="overflow-x-auto border border-[#1f1f1f] bg-[#080808] p-4 font-mono text-xs leading-relaxed text-[#ff9d76]"><code id="out-primary"></code></pre>
           </div>
 
-          <div id="out-secondary-wrap">
+          <div>
             <div class="mb-1.5 flex items-center justify-between">
-              <span id="out-secondary-label" class="text-xs font-semibold uppercase tracking-wider text-slate-400">MCP Client Config (Claude / Cursor)</span>
-              <button type="button" data-copy-target="out-secondary" class="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:text-white">
-                <i data-lucide="copy" class="h-3 w-3"></i>
-                <span>Copy</span>
-              </button>
+              <span id="out-secondary-label" class="font-mono text-[11px] uppercase tracking-wider text-[#737373]">Test with curl</span>
+              <button type="button" data-copy-target="out-secondary" class="border border-[#262626] bg-[#141414] px-2.5 py-1 font-mono text-[11px] text-[#a3a3a3] hover:text-white">Copy</button>
             </div>
-            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-sky-200"><code id="out-secondary"></code></pre>
+            <pre class="overflow-x-auto border border-[#1f1f1f] bg-[#080808] p-4 font-mono text-xs leading-relaxed text-[#d4d4d4]"><code id="out-secondary"></code></pre>
           </div>
 
-          <div id="out-yaml-wrap">
+          <div>
             <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-              <span id="out-yaml-label" class="text-xs font-semibold uppercase tracking-wider text-slate-400">config.yaml (Optional Profile)</span>
+              <span id="out-yaml-label" class="font-mono text-[11px] uppercase tracking-wider text-[#737373]">config.yaml (Optional Profile)</span>
               <div class="flex items-center gap-1.5">
-                <button id="btn-download-yaml" type="button" class="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:text-white">
-                  <i data-lucide="download" class="h-3 w-3"></i>
-                  <span>Download</span>
-                </button>
-                <button type="button" data-copy-target="out-yaml" class="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:text-white">
-                  <i data-lucide="copy" class="h-3 w-3"></i>
-                  <span>Copy</span>
-                </button>
+                <button id="btn-download-yaml" type="button" class="border border-[#262626] bg-[#141414] px-2.5 py-1 font-mono text-[11px] text-[#a3a3a3] hover:text-white">Download</button>
+                <button type="button" data-copy-target="out-yaml" class="border border-[#262626] bg-[#141414] px-2.5 py-1 font-mono text-[11px] text-[#a3a3a3] hover:text-white">Copy</button>
               </div>
             </div>
-            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-emerald-200"><code id="out-yaml"></code></pre>
+            <pre class="overflow-x-auto border border-[#1f1f1f] bg-[#080808] p-4 font-mono text-xs leading-relaxed text-emerald-300"><code id="out-yaml"></code></pre>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- Clean Demos Section -->
-    <section id="demos" class="mt-16 scroll-mt-20">
-      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h2 class="text-2xl font-bold text-white sm:text-3xl">Clean Copy-Paste Demos</h2>
-          <p class="mt-1 text-sm text-slate-400">Minimal, production-clean examples for all three packages—ready to drop into any project.</p>
-        </div>
-        <div class="inline-flex rounded-xl border border-slate-800 bg-panel p-1">
-          <button type="button" data-demo-tab="vite" class="demo-tab tab-active rounded-lg border border-transparent px-3 py-1.5 text-xs font-semibold transition">1. Vite App</button>
-          <button type="button" data-demo-tab="cli" class="demo-tab rounded-lg border border-transparent px-3 py-1.5 text-xs font-semibold text-slate-400 transition hover:text-white">2. CLI + cfpipe.json</button>
-          <button type="button" data-demo-tab="sdk" class="demo-tab rounded-lg border border-transparent px-3 py-1.5 text-xs font-semibold text-slate-400 transition hover:text-white">3. SDK + Bearer Auth</button>
-        </div>
-      </div>
-
-      <div class="mt-5 grid gap-6 lg:grid-cols-12">
-        <div class="rounded-2xl border border-slate-800 bg-panel/90 p-5 lg:col-span-7">
-          <div class="mb-3 flex items-center justify-between">
+      <!-- Simulators Row: Collision Guard + Bearer Auth Proxy -->
+      <div class="arch-box arch-corners-b mt-8 grid divide-y divide-[#222] bg-[#0c0c0c] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+        <!-- Collision Guard -->
+        <div class="p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 id="demo-title" class="text-base font-bold text-white"></h3>
-              <p id="demo-desc" class="text-xs text-slate-400"></p>
+              <div class="font-mono text-[10px] uppercase tracking-wider text-[#ff5d1f]">Simulator 01</div>
+              <h3 class="mt-0.5 text-base font-semibold text-white">Duplicate Collision Guard</h3>
             </div>
-            <button type="button" data-copy-target="demo-code" class="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:text-white">
-              <i data-lucide="copy" class="h-3 w-3"></i>
-              <span>Copy</span>
-            </button>
+            <div class="flex items-center gap-1.5">
+              <select id="sim-scenario" class="rounded border border-[#262626] bg-[#111] px-2.5 py-1.5 text-xs text-white focus:border-[#ff5d1f] focus:outline-none">
+                <option value="free">Prefix free</option>
+                <option value="mine">Owned locally</option>
+                <option value="collision-1">Taken → 1-digit</option>
+                <option value="collision-2">Busy → 2-digit</option>
+                <option value="exhausted">Exhausted (18/18)</option>
+              </select>
+              <button id="run-collision-sim" type="button" class="rounded bg-[#ff5d1f] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#ff733d]">Run</button>
+            </div>
           </div>
-          <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-200"><code id="demo-code"></code></pre>
+          <pre class="mt-4 h-44 overflow-auto border border-[#1f1f1f] bg-[#080808] p-3.5 font-mono text-[11px] leading-relaxed text-[#cfcfcf]"><code id="collision-log">Select a scenario and press Run.</code></pre>
         </div>
 
-        <!-- Interactive Bearer Auth Proxy Tester -->
-        <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-panel/90 p-5 lg:col-span-5">
-          <div>
-            <div class="flex items-center justify-between">
-              <h3 class="text-base font-bold text-white">Interactive Auth Proxy Simulator</h3>
-              <span class="rounded-full bg-orange-500/15 px-2.5 py-0.5 font-mono text-[11px] text-orange-300">cfpipe-sdk</span>
+        <!-- Bearer Auth Proxy -->
+        <div class="p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-wider text-[#ff5d1f]">Simulator 02</div>
+              <h3 class="mt-0.5 text-base font-semibold text-white">Local Bearer Auth Proxy</h3>
             </div>
-            <p class="mt-1 text-xs text-slate-400">Test how <code class="font-mono text-slate-200">startAuthProxy()</code> protects your local port or MCP server before forwarding traffic.</p>
-
-            <div class="mt-4 space-y-3">
-              <div>
-                <label class="mb-1 block text-xs text-slate-400">Expected Server Token</label>
-                <div class="rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 font-mono text-xs text-emerald-300">cfpipe-demo-token</div>
-              </div>
-              <div>
-                <label for="sim-auth-header" class="mb-1 block text-xs text-slate-400">Incoming <code class="font-mono">Authorization</code> Header</label>
-                <input id="sim-auth-header" type="text" value="Bearer cfpipe-demo-token" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs text-white focus:border-orange-500 focus:outline-none" />
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <button id="sim-send-valid" type="button" class="rounded-lg bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/30">Send Valid Token</button>
-                <button id="sim-send-missing" type="button" class="rounded-lg bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/30">Send Missing Token</button>
-                <button id="sim-send-custom" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-slate-500">Test Input</button>
-              </div>
-            </div>
+            <span id="sim-status-badge" class="border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] text-emerald-400">HTTP/2 200 OK</span>
           </div>
-
-          <div class="mt-4">
-            <div class="mb-1 flex items-center justify-between text-xs">
-              <span class="font-medium text-slate-400">Simulated Response</span>
-              <span id="sim-status-badge" class="rounded px-2 py-0.5 font-mono text-[11px] font-semibold bg-emerald-500/20 text-emerald-300">HTTP/2 200 OK</span>
-            </div>
-            <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 p-3 font-mono text-xs text-slate-200"><code id="sim-response"></code></pre>
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            <button id="sim-send-valid" type="button" class="rounded border border-[#262626] bg-[#141414] px-2.5 py-1 font-mono text-[11px] text-[#d4d4d4] hover:border-[#444] hover:text-white">Valid Token</button>
+            <button id="sim-send-missing" type="button" class="rounded border border-[#262626] bg-[#141414] px-2.5 py-1 font-mono text-[11px] text-[#d4d4d4] hover:border-[#444] hover:text-white">No Header</button>
+            <input id="sim-auth-header" type="text" value="Bearer cfpipe-demo-token" class="min-w-0 flex-1 rounded border border-[#262626] bg-[#111] px-2.5 py-1 font-mono text-[11px] text-white focus:border-[#ff5d1f] focus:outline-none" />
+            <button id="sim-send-custom" type="button" class="rounded bg-[#ff5d1f] px-3 py-1 text-xs font-semibold text-white hover:bg-[#ff733d]">Send</button>
           </div>
+          <pre class="mt-3 h-32 overflow-auto border border-[#1f1f1f] bg-[#080808] p-3.5 font-mono text-[11px] leading-relaxed text-[#cfcfcf]"><code id="sim-response"></code></pre>
         </div>
       </div>
-    </section>
+    </div>
+  </div>
 
-    <!-- Duplicate Collision Guard Simulator -->
-    <section id="collision" class="mt-16 scroll-mt-20">
-      <div class="rounded-2xl border border-slate-800 bg-panel/90 p-5 sm:p-6">
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 class="text-xl font-bold text-white sm:text-2xl">Smart Duplicate Collision Simulator</h2>
-            <p class="mt-1 text-sm text-slate-400">Never hijack another device's URL. If a tunnel exists without local credentials, <code class="font-mono text-orange-300">cfpipe</code> retries 1-digit (3×) → 2-digit (5×) → 3-digit (10×) with zero duplicate tries.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="sim-scenario" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-orange-500 focus:outline-none">
-              <option value="free">Scenario: Prefix is free</option>
-              <option value="mine">Scenario: Owned by this device</option>
-              <option value="collision-1">Scenario: Taken → succeeds on 1-digit</option>
-              <option value="collision-2">Scenario: Heavily used → succeeds on 2-digit</option>
-              <option value="exhausted">Scenario: All 18 retries taken → fails safely</option>
-            </select>
-            <button id="run-collision-sim" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-orange-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-orange-400">
-              <i data-lucide="play" class="h-3.5 w-3.5"></i>
-              <span>Run Simulation</span>
-            </button>
-          </div>
-        </div>
-
-        <pre class="mt-4 max-h-64 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-200"><code id="collision-log">Click "Run Simulation" to watch pickAvailablePrefix("laptop") in action.</code></pre>
-      </div>
-    </section>
-
-    <!-- One-Time Setup & Doctor -->
-    <section id="setup" class="mt-16 scroll-mt-20">
-      <h2 class="text-2xl font-bold text-white sm:text-3xl">One-Time Setup &amp; Preflight</h2>
-      <p class="mt-1 text-sm text-slate-400">If <code class="font-mono text-slate-200">cloudflared</code> or <code class="font-mono text-slate-200">cert.pem</code> is missing, <code class="font-mono text-orange-300">cfpipe</code> stops immediately with explicit OS-specific instructions.</p>
-
-      <div class="mt-5 grid gap-4 md:grid-cols-3">
-        <div class="rounded-2xl border border-slate-800 bg-panel/90 p-5">
-          <div class="mb-2 flex items-center gap-2 text-sm font-bold text-white">
-            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-orange-500/20 font-mono text-xs text-orange-300">1</span>
-            <span>Install cloudflared</span>
-          </div>
-          <p class="text-xs text-slate-400">Required once per device. Missing binary triggers <code class="font-mono text-slate-300">CloudflaredNotInstalledError</code>. Follow the official Cloudflare guide for your OS:</p>
-          <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/" target="_blank" rel="noreferrer" class="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-orange-500/40 bg-orange-500/15 px-3 py-2 text-xs font-semibold text-orange-300 transition hover:bg-orange-500/25 hover:text-orange-200">
-            <i data-lucide="external-link" class="h-3.5 w-3.5"></i>
-            <span>Official cloudflared Downloads &amp; Install Guide</span>
-          </a>
-        </div>
-
-        <div class="rounded-2xl border border-slate-800 bg-panel/90 p-5">
-          <div class="mb-2 flex items-center gap-2 text-sm font-bold text-white">
-            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-orange-500/20 font-mono text-xs text-orange-300">2</span>
-            <span>Authorize Domain Once</span>
-          </div>
-          <p class="text-xs text-slate-400">Saves <code class="font-mono text-slate-300">~/.cloudflared/cert.pem</code> locally. Never open the Cloudflare dashboard again.</p>
-          <pre class="mt-3 overflow-x-auto rounded-lg bg-slate-950 p-3 font-mono text-[11px] text-orange-200"><code>cloudflared tunnel login</code></pre>
-        </div>
-
-        <div class="rounded-2xl border border-slate-800 bg-panel/90 p-5">
-          <div class="mb-2 flex items-center gap-2 text-sm font-bold text-white">
-            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-orange-500/20 font-mono text-xs text-orange-300">3</span>
-            <span>Verify with Doctor</span>
-          </div>
-          <p class="text-xs text-slate-400">Checks Node 18+, <code class="font-mono text-slate-300">cloudflared</code>, <code class="font-mono text-slate-300">cert.pem</code>, and <code class="font-mono text-slate-300">npx</code> in one command.</p>
-          <pre class="mt-3 overflow-x-auto rounded-lg bg-slate-950 p-3 font-mono text-[11px] text-emerald-300"><code>$ cfpipe doctor
-✓ Node.js: v22.x
-✓ cloudflared: 2026.x
-✓ Cloudflare auth: cert.pem</code></pre>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="border-t border-slate-800/80 bg-surface/90 py-8">
-    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-xs text-slate-400 sm:flex-row sm:px-6">
-      <div class="flex items-center gap-2">
-        <span class="font-mono font-bold text-white">cfpipe</span>
+  <!-- Minimal Footer -->
+  <footer class="border-t border-[#1c1c1c] bg-[#0a0a0a] py-8">
+    <div class="mx-auto flex max-w-[1120px] flex-col items-center justify-between gap-3 px-4 text-xs text-[#666] sm:flex-row sm:px-6">
+      <div class="flex items-center gap-2 font-mono">
+        <span class="text-white">cfpipe</span>
         <span>·</span>
-        <span>MIT · v0.2.1</span>
+        <span>MIT License</span>
+        <span>·</span>
+        <span>v0.2.1</span>
       </div>
-      <div class="flex flex-wrap items-center gap-4">
+      <div class="flex items-center gap-5">
         <a href="https://github.com/Mohamed-faaris/cfpipe" target="_blank" rel="noopener noreferrer" class="hover:text-white">GitHub</a>
-        <a href="https://www.npmjs.com/package/cfpipe-cli" target="_blank" rel="noopener noreferrer" class="hover:text-white">npm: cfpipe-cli</a>
-        <a href="https://www.npmjs.com/package/cfpipe-sdk" target="_blank" rel="noopener noreferrer" class="hover:text-white">npm: cfpipe-sdk</a>
-        <a href="https://www.npmjs.com/package/vite-plugin-cfpipe" target="_blank" rel="noopener noreferrer" class="hover:text-white">npm: vite-plugin-cfpipe</a>
+        <a href="https://www.npmjs.com/package/cfpipe-cli" target="_blank" rel="noopener noreferrer" class="hover:text-white">cfpipe-cli</a>
+        <a href="https://www.npmjs.com/package/cfpipe-sdk" target="_blank" rel="noopener noreferrer" class="hover:text-white">cfpipe-sdk</a>
+        <a href="https://www.npmjs.com/package/vite-plugin-cfpipe" target="_blank" rel="noopener noreferrer" class="hover:text-white">vite-plugin-cfpipe</a>
       </div>
     </div>
   </footer>
 
   <script>
+    // ---------- DATA: Overview Packages ----------
     const PACKAGES = {
       cli: {
         name: "cfpipe-cli",
-        install: "npm install -g cfpipe-cli",
         badge: "Binary: cfpipe",
-        summary: "Tunnelmole-style TypeScript CLI for exposing local ports, bridging stdio MCP servers via supergateway, managing tunnels, and installing background services.",
-        highlights: [
-          "cfpipe &lt;port&gt; --prefix &lt;word&gt; — instant HTTPS URL on your domain",
-          "cfpipe --cmd \"...\" --auto-auth — wraps stdio MCP + Bearer auth + prints MCP JSON",
-          "cfpipe config set / --profile &lt;name&gt; — save & load optional config.yaml profiles",
+        install: "npm install -g cfpipe-cli",
+        desc: "Tunnelmole-style TypeScript CLI for publishing local HTTP ports and stdio MCP servers to your own domain. Suffix and Bearer token both default to none.",
+        bullets: [
+          "cfpipe <port> --prefix <word> — instant HTTPS at https://<word>.<domain>",
+          "cfpipe --cmd \"...\" --prefix <word> — wraps stdio MCP via supergateway",
+          "cfpipe config set --profile <name> --save — optional config.yaml profiles",
           "cfpipe ls / rm / doctor / service install — full lifecycle from terminal"
         ],
-        snippetLabel: "CLI Quick Examples",
-        snippet: `# Check cloudflared & cert.pem
+        codeLabel: "CLI Quick Start",
+        code: `# Verify cloudflared and cert.pem
 cfpipe doctor
 
-# Expose local API on port 3000 (suffix & token default to none)
+# Publish local port 3000 (no suffix, no token by default)
 cfpipe 3000 --prefix api
+# -> https://api.faaris.tech
 
-# Save current settings as an optional config.yaml profile
+# Save an optional profile to ~/.cfpipe/profiles/work.yaml
 cfpipe config set --profile work --prefix api --port 3000 --save
 
-# Load and run from a saved profile or local config.yaml
+# Run anytime from your saved profile or local config.yaml
 cfpipe --profile work
-cfpipe --config ./config.yaml
-
-# Expose a stdio MCP server (add --auto-auth or --token only when needed)
-cfpipe --cmd "npx -y @modelcontextprotocol/server-filesystem /workspace" \\
-  --prefix laptop`
+cfpipe --config ./config.yaml`
       },
       sdk: {
         name: "cfpipe-sdk",
-        install: "npm install cfpipe-sdk",
         badge: "Zero-dep ESM + Types",
-        summary: "Programmatic JavaScript/TypeScript SDK powering the CLI and Vite plugin. Build custom dev tools, launchers, or MCP bridges with isolated per-tunnel cloudflared configs.",
-        highlights: [
-          "startTunnel() — async runner with PID lock, auto-restart, and clean stop()",
-          "startAuthProxy() & generateAuthToken() — timing-safe Bearer reverse proxy",
-          "pickAvailablePrefix() — 1-digit (3x) → 2-digit (5x) → 3-digit (10x) retry policy",
-          "assertCloudflaredInstalled() & runDoctor() — explicit preflight diagnostics"
+        install: "npm install cfpipe-sdk",
+        desc: "Programmatic TypeScript SDK powering the CLI and Vite plugin. Isolated per-tunnel cloudflared configs, timing-safe Bearer proxy, and YAML profile helpers.",
+        bullets: [
+          "startTunnel() — async tunnel runner with PID lock and clean stop()",
+          "saveProfile() / loadProfile() / listProfiles() — zero-dep YAML profiles",
+          "startAuthProxy() & generateAuthToken() — optional Bearer reverse proxy",
+          "pickAvailablePrefix() — 1-digit (3x) -> 2-digit (5x) -> 3-digit (10x)"
         ],
-        snippetLabel: "Programmatic Usage (TypeScript / ESM)",
-        snippet: `import { findFreePort, startTunnel } from "cfpipe-sdk";
+        codeLabel: "Programmatic SDK (TypeScript)",
+        code: `import { findFreePort, startTunnel } from "cfpipe-sdk";
 
 const port = await findFreePort();
-// ...start your HTTP server on \`port\`...
+// ...start your HTTP server on port...
 
 const handle = await startTunnel({
   prefix: "sdk-demo",
   domain: "faaris.tech",
-  suffix: "-mcp",
   port,
-  autoAuth: true,
+  // suffix defaults to "" (none)
+  // token defaults to undefined (none); set token or autoAuth: true if needed
 });
 
 console.log("Live:", handle.publicUrl);
-console.log("Token:", handle.authToken);
 // Clean shutdown: await handle.stop();`
       },
       vite: {
         name: "vite-plugin-cfpipe",
+        badge: "Vite 5 / 6 / 7",
         install: "npm install -D vite-plugin-cfpipe",
-        badge: "Vite 4 / 5 / 6+",
-        summary: "Drop-in Vite dev-server plugin (apply: \"serve\") that automatically exposes your active Vite port (including 5173 → 5174 fallbacks) and configures server.allowedHosts.",
-        highlights: [
-          "Runs only in `vite dev` — never affects production `vite build`",
-          "Auto-configures `server.allowedHosts: [\".faaris.tech\"]` for Vite 6+",
-          "Supports optional `token` or `autoAuth: true` to lock private previews",
-          "Cleans up `cloudflared` and PID lock automatically when Vite exits"
+        desc: "Drop-in Vite dev-server plugin that auto-publishes your local dev server when npm run dev starts and tears down cleanly on exit.",
+        bullets: [
+          "Starts automatically when Vite's HTTP server begins listening",
+          "Detects the actual bound port (even if 5173 shifts to 5174)",
+          "Suffix and token default to none — zero extra flags needed",
+          "Cleans up child cloudflared processes on Ctrl+C / server close"
         ],
-        snippetLabel: "vite.config.ts",
-        snippet: `import { defineConfig } from "vite";
+        codeLabel: "vite.config.ts",
+        code: `import { defineConfig } from "vite";
 import { cfpipePlugin } from "vite-plugin-cfpipe";
 
 export default defineConfig({
@@ -577,100 +776,272 @@ export default defineConfig({
     cfpipePlugin({
       prefix: "hello-world",
       domain: "faaris.tech",
-      suffix: "", // -> https://hello-world.faaris.tech
+      // suffix: "", // default: none -> https://hello-world.faaris.tech
     }),
   ],
 });`
       }
     };
 
-    const DEMOS = {
+    // ---------- DATA: Laravel-style Docs Pages ----------
+    const DOC_PAGES = {
+      installation: {
+        title: "Installation & Login",
+        toc: [
+          { id: "sec-prereq", label: "Prerequisites" },
+          { id: "sec-login", label: "Authorize Domain Once" },
+          { id: "sec-install-cli", label: "Install cfpipe-cli" },
+          { id: "sec-doctor", label: "Preflight Check" }
+        ],
+        markdown: `# Installation & Login\n\n1. Install cloudflared from https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/\n2. Run \`cloudflared tunnel login\` once per machine.\n3. Install CLI: \`npm install -g cfpipe-cli\`\n4. Verify: \`cfpipe doctor\``,
+        html: `
+          <h1 class="text-2xl font-semibold tracking-tight text-white">Installation &amp; Login</h1>
+          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Before publishing your first local port or stdio MCP server, install <code class="rounded border border-[#262626] bg-[#141414] px-1.5 py-0.5 font-mono text-xs text-white">cloudflared</code> from Cloudflare's official documentation and authenticate your domain once.</p>
+
+          <h2 id="sec-prereq" class="mt-8 text-lg font-semibold text-white">Prerequisites</h2>
+          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">You need Node.js 18+ and the official <code class="font-mono text-neutral-200">cloudflared</code> binary. Follow Cloudflare's maintained installation instructions for macOS, Linux, or Windows:</p>
+          <div class="mt-4">
+            <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 border border-[#ff5d1f]/40 bg-[#ff5d1f]/10 px-4 py-2 font-mono text-xs font-medium text-[#ff8757] transition hover:bg-[#ff5d1f]/20 hover:text-white">
+              <i data-lucide="external-link" class="h-3.5 w-3.5"></i>
+              <span>Official cloudflared Downloads &amp; Install Guide</span>
+            </a>
+          </div>
+
+          <h2 id="sec-login" class="mt-10 text-lg font-semibold text-white">Authorize Domain Once</h2>
+          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Run the login command once per device to save <code class="rounded border border-[#262626] bg-[#141414] px-1.5 py-0.5 font-mono text-xs text-white">~/.cloudflared/cert.pem</code>. After this step, <code class="font-mono text-neutral-200">cfpipe</code> manages tunnels and DNS routes automatically.</p>
+          <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
+            <div class="flex items-center justify-between border-b border-[#1f1f1f] px-4 py-2 font-mono text-[11px] text-[#8a8a8a]">
+              <span class="border-b-2 border-white pb-1 text-white">Terminal</span>
+              <button type="button" data-copy-target="doc-code-login" class="hover:text-white">Copy</button>
+            </div>
+            <pre class="overflow-x-auto p-4 font-mono text-xs text-[#e5e5e5]"><span class="mr-4 select-none text-[#4a4a4a]">1</span><code id="doc-code-login">cloudflared tunnel login</code></pre>
+          </div>
+
+          <h2 id="sec-install-cli" class="mt-10 text-lg font-semibold text-white">Install cfpipe-cli</h2>
+          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Install the CLI globally from npm or run it on demand via <code class="font-mono text-neutral-200">npx</code>:</p>
+          <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
+            <div class="flex items-center justify-between border-b border-[#1f1f1f] px-4 py-2 font-mono text-[11px] text-[#8a8a8a]">
+              <div class="flex gap-4">
+                <button type="button" data-doc-tab="install-npm" class="doc-tab-btn doc-tab-active pb-1 text-white">npm</button>
+                <button type="button" data-doc-tab="install-npx" class="doc-tab-btn pb-1 text-[#737373] hover:text-white">npx</button>
+              </div>
+              <button type="button" data-copy-target="doc-code-install" class="hover:text-white">Copy</button>
+            </div>
+            <pre class="overflow-x-auto p-4 font-mono text-xs text-[#e5e5e5]"><span class="mr-4 select-none text-[#4a4a4a]">1</span><code id="doc-code-install">npm install -g cfpipe-cli</code></pre>
+          </div>
+
+          <h2 id="sec-doctor" class="mt-10 text-lg font-semibold text-white">Preflight Check</h2>
+          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Run <code class="font-mono text-neutral-200">cfpipe doctor</code> at any time to confirm your environment is ready. Missing binaries or credentials fail immediately with explicit error classes.</p>
+          <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
+            <div class="flex items-center justify-between border-b border-[#1f1f1f] px-4 py-2 font-mono text-[11px] text-[#8a8a8a]">
+              <span class="border-b-2 border-white pb-1 text-white">Terminal</span>
+              <button type="button" data-copy-target="doc-code-doctor" class="hover:text-white">Copy</button>
+            </div>
+            <pre class="overflow-x-auto p-4 font-mono text-xs text-[#e5e5e5]"><span class="mr-4 select-none text-[#4a4a4a]">1</span><code id="doc-code-doctor">cfpipe doctor</code></pre>
+          </div>
+        `
+      },
+      profiles: {
+        title: "Profiles (config.yaml)",
+        toc: [
+          { id: "sec-defaults", label: "Zero-Flag Defaults" },
+          { id: "sec-save", label: "Save a Profile" },
+          { id: "sec-load", label: "Load & Override" }
+        ],
+        markdown: `# Profiles (config.yaml)\n\nSuffix and token default to none. Save optional profiles with:\n\`\`\`bash\ncfpipe config set --profile work --prefix api --port 3000 --save\ncfpipe --profile work\ncfpipe --config ./config.yaml\n\`\`\``,
+        html: `
+          <h1 class="text-2xl font-semibold tracking-tight text-white">Profiles (<code class="font-mono text-[#ff5d1f]">config.yaml</code>)</h1>
+          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Profiles are completely optional. By default, <code class="font-mono text-neutral-200">cfpipe</code> uses no suffix (<code class="font-mono text-neutral-200">""</code>) and no Bearer token (<code class="font-mono text-neutral-200">undefined</code>). When you repeat the same tunnel settings, save them once as a YAML profile.</p>
+
+          <h2 id="sec-defaults" class="mt-8 text-lg font-semibold text-white">Zero-Flag Defaults</h2>
+          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Running <code class="font-mono text-neutral-200">cfpipe 3000 --prefix api</code> publishes directly to <code class="font-mono text-white">https://api.faaris.tech</code> with no extra suffix or auth proxy unless you opt in with <code class="font-mono text-neutral-200">--suffix</code>, <code class="font-mono text-neutral-200">--token</code>, or <code class="font-mono text-neutral-200">--auto-auth</code>.</p>
+
+          <h2 id="sec-save" class="mt-10 text-lg font-semibold text-white">Save a Profile</h2>
+          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Save to <code class="font-mono text-neutral-200">~/.cfpipe/profiles/&lt;name&gt;.yaml</code> or write directly to a project-local <code class="font-mono text-neutral-200">config.yaml</code>:</p>
+          <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
+            <div class="flex items-center justify-between border-b border-[#1f1f1f] px-4 py-2 font-mono text-[11px] text-[#8a8a8a]">
+              <span class="border-b-2 border-white pb-1 text-white">CLI</span>
+              <button type="button" data-copy-target="doc-code-prof-save" class="hover:text-white">Copy</button>
+            </div>
+            <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#e5e5e5]"><code id="doc-code-prof-save">cfpipe config set --profile work --prefix api --port 3000 --save
+cfpipe config set --profile work --prefix api --port 3000 --out ./config.yaml
+cfpipe config list
+cfpipe config show work</code></pre>
+          </div>
+
+          <h2 id="sec-load" class="mt-10 text-lg font-semibold text-white">Load &amp; Override</h2>
+          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Pass <code class="font-mono text-neutral-200">--profile &lt;name&gt;</code> or <code class="font-mono text-neutral-200">--config ./config.yaml</code>. Any explicit CLI flag overrides the loaded YAML value for that run.</p>
+          <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
+            <div class="flex items-center justify-between border-b border-[#1f1f1f] px-4 py-2 font-mono text-[11px] text-[#8a8a8a]">
+              <span class="border-b-2 border-white pb-1 text-white">config.yaml</span>
+              <button type="button" data-copy-target="doc-code-prof-yaml" class="hover:text-white">Copy</button>
+            </div>
+            <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-emerald-300"><code id="doc-code-prof-yaml">profile: work
+mode: port
+prefix: api
+domain: faaris.tech
+port: 3000</code></pre>
+          </div>
+        `
+      },
+      cli: {
+        title: "cfpipe-cli Reference",
+        toc: [
+          { id: "sec-cli-usage", label: "Commands" },
+          { id: "sec-cli-flags", label: "Flags & Defaults" }
+        ],
+        markdown: `# cfpipe-cli\n\n\`cfpipe <port> --prefix <word>\`\n\`cfpipe --cmd "<stdio MCP>" --prefix <word>\`\n\`cfpipe --profile <name>\``,
+        html: `
+          <h1 class="text-2xl font-semibold tracking-tight text-white">cfpipe-cli Reference</h1>
+          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Published on npm as <code class="font-mono text-white">cfpipe-cli</code> (binary: <code class="font-mono text-[#ff5d1f]">cfpipe</code>).</p>
+          <h2 id="sec-cli-usage" class="mt-8 text-lg font-semibold text-white">Commands</h2>
+          <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
+            <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#e5e5e5]"><code id="doc-code-cli-ref">cfpipe 3000 --prefix api
+cfpipe --cmd "npx -y @modelcontextprotocol/server-filesystem /workspace" --prefix laptop
+cfpipe --profile work
+cfpipe --config ./config.yaml
+cfpipe up cfpipe.json
+cfpipe ls
+cfpipe rm api
+cfpipe doctor</code></pre>
+          </div>
+          <h2 id="sec-cli-flags" class="mt-10 text-lg font-semibold text-white">Flags &amp; Defaults</h2>
+          <div class="mt-4 overflow-x-auto border border-[#222]">
+            <table class="w-full text-left font-mono text-xs">
+              <thead class="border-b border-[#222] bg-[#111] text-[#8a8a8a]">
+                <tr><th class="px-3 py-2">Flag</th><th class="px-3 py-2">Default</th><th class="px-3 py-2">Description</th></tr>
+              </thead>
+              <tbody class="divide-y divide-[#1a1a1a] text-[#d4d4d4]">
+                <tr><td class="px-3 py-2 text-[#ff8757]">--prefix</td><td class="px-3 py-2">hostname</td><td class="px-3 py-2 font-sans">Subdomain label</td></tr>
+                <tr><td class="px-3 py-2 text-[#ff8757]">--suffix</td><td class="px-3 py-2">"" (none)</td><td class="px-3 py-2 font-sans">Optional suffix appended to prefix</td></tr>
+                <tr><td class="px-3 py-2 text-[#ff8757]">--token</td><td class="px-3 py-2">none</td><td class="px-3 py-2 font-sans">Optional Bearer auth secret</td></tr>
+                <tr><td class="px-3 py-2 text-[#ff8757]">--profile</td><td class="px-3 py-2">none</td><td class="px-3 py-2 font-sans">Load ~/.cfpipe/profiles/&lt;name&gt;.yaml</td></tr>
+                <tr><td class="px-3 py-2 text-[#ff8757]">--config</td><td class="px-3 py-2">none</td><td class="px-3 py-2 font-sans">Load an explicit config.yaml path</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `
+      },
+      sdk: {
+        title: "cfpipe-sdk Reference",
+        toc: [
+          { id: "sec-sdk-api", label: "Core Functions" },
+          { id: "sec-sdk-example", label: "Example" }
+        ],
+        markdown: `# cfpipe-sdk\n\nZero-dependency ESM + TypeScript SDK exposing \`startTunnel\`, \`saveProfile\`, \`loadProfile\`, \`startAuthProxy\`, and \`pickAvailablePrefix\`.`,
+        html: `
+          <h1 class="text-2xl font-semibold tracking-tight text-white">cfpipe-sdk Reference</h1>
+          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Zero-dependency ESM package with full TypeScript types powering <code class="font-mono text-white">cfpipe-cli</code> and <code class="font-mono text-white">vite-plugin-cfpipe</code>.</p>
+          <h2 id="sec-sdk-api" class="mt-8 text-lg font-semibold text-white">Core Functions</h2>
+          <ul class="mt-3 space-y-2 text-sm text-[#a3a3a3]">
+            <li><code class="font-mono text-white">startTunnel(options)</code> — Creates/reuses tunnel, writes isolated per-tunnel config, optional Bearer proxy, returns <code class="font-mono text-neutral-300">{ publicUrl, port, authToken, stop() }</code>.</li>
+            <li><code class="font-mono text-white">saveProfile(name, cfg) / loadProfile(nameOrPath)</code> — Zero-dep YAML profile persistence.</li>
+            <li><code class="font-mono text-white">runDoctor() / assertCloudflaredInstalled()</code> — Explicit preflight checks.</li>
+          </ul>
+          <h2 id="sec-sdk-example" class="mt-10 text-lg font-semibold text-white">Example</h2>
+          <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
+            <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#e5e5e5]"><code>import { startTunnel, loadProfile } from "cfpipe-sdk";
+
+const profile = loadProfile("work");
+const handle = await startTunnel({ ...profile, port: 3000 });
+console.log(handle.publicUrl);</code></pre>
+          </div>
+        `
+      },
       vite: {
-        title: "Demo 1 — Vite Dev Server (vite-plugin-cfpipe)",
-        desc: "Zero-config HTTPS preview whenever you run `npm run dev`.",
-        code: `// vite.config.ts
-import { defineConfig } from "vite";
+        title: "vite-plugin-cfpipe",
+        toc: [{ id: "sec-vite-cfg", label: "Configuration" }],
+        markdown: `# vite-plugin-cfpipe\n\nAdd \`cfpipePlugin({ prefix: "myapp", domain: "faaris.tech" })\` to \`vite.config.ts\`.`,
+        html: `
+          <h1 class="text-2xl font-semibold tracking-tight text-white">vite-plugin-cfpipe</h1>
+          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">Automatically expose your Vite dev server over HTTPS when <code class="font-mono text-white">npm run dev</code> starts, with zero manual ports or dashboard setup.</p>
+          <h2 id="sec-vite-cfg" class="mt-8 text-lg font-semibold text-white">Configuration</h2>
+          <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
+            <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#e5e5e5]"><code>import { defineConfig } from "vite";
 import { cfpipePlugin } from "vite-plugin-cfpipe";
 
 export default defineConfig({
   plugins: [
     cfpipePlugin({
-      prefix: "hello-world-test",
+      prefix: "hello-world",
       domain: "faaris.tech",
-      suffix: "",
     }),
   ],
-});
-
-// Terminal:
-// $ npm run dev
-//   ➜  Tunnel:  https://hello-world-test.faaris.tech
-//   ➜  Local:   http://localhost:5173/`
+});</code></pre>
+          </div>
+        `
       },
-      cli: {
-        title: "Demo 2 — Multi-Service CLI (cfpipe-cli + cfpipe.json)",
-        desc: "Run a local API and an MCP server together with a single `cfpipe up` command.",
-        code: `// cfpipe.json
-{
-  "domain": "faaris.tech",
-  "services": [
-    {
-      "prefix": "api",
-      "suffix": "",
-      "port": 3456
-    },
-    {
-      "prefix": "laptop",
-      "cmd": "npx -y @modelcontextprotocol/server-filesystem /workspace",
-      "autoAuth": true
-    }
-  ]
-}
-
-// Terminal:
-// $ cfpipe up cfpipe.json
-// ✓ api -> https://api.faaris.tech (localhost:3456)
-// ✓ laptop -> https://laptop-mcp.faaris.tech/mcp (Bearer auth enabled)`
+      collision: {
+        title: "Duplicate Collision Guard",
+        toc: [{ id: "sec-col-policy", label: "Retry Policy" }],
+        markdown: `# Collision Guard\n\nChecks local credentials before routing. Retries 1-digit (3x), 2-digit (5x), then 3-digit (10x).`,
+        html: `
+          <h1 class="text-2xl font-semibold tracking-tight text-white">Duplicate Collision Guard</h1>
+          <p class="mt-3 text-sm leading-relaxed text-[#a3a3a3]">When multiple laptops share one Cloudflare zone, <code class="font-mono text-white">cfpipe</code> inspects <code class="font-mono text-white">cloudflared tunnel list --output json</code> and verifies whether local credentials exist in <code class="font-mono text-white">~/.cloudflared/&lt;id&gt;.json</code>.</p>
+          <h2 id="sec-col-policy" class="mt-8 text-lg font-semibold text-white">Retry Policy</h2>
+          <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-[#a3a3a3]">
+            <li><strong class="text-white">Free</strong>: creates <code class="font-mono text-neutral-200">cfpipe-&lt;prefix&gt;</code> immediately.</li>
+            <li><strong class="text-white">Mine</strong>: local credentials found — reuses the existing tunnel seamlessly.</li>
+            <li><strong class="text-white">Taken</strong>: logs conflicting tunnel ID and retries 1-digit (3×) → 2-digit (5×) → 3-digit (10×) with zero repeated numbers.</li>
+          </ul>
+        `
       },
-      sdk: {
-        title: "Demo 3 — Programmatic SDK + Bearer Auth (cfpipe-sdk)",
-        desc: "Pick a free port, start an HTTP server, and publish it behind a Bearer token proxy.",
-        code: `// index.mjs
-import http from "node:http";
-import { findFreePort, startTunnel } from "cfpipe-sdk";
+      "auth-services": {
+        title: "Bearer Auth & Background Services",
+        toc: [
+          { id: "sec-auth", label: "Optional Bearer Proxy" },
+          { id: "sec-svc", label: "systemd & launchd" }
+        ],
+        markdown: `# Bearer Auth & Background Services\n\nAuth defaults to none. Enable with \`--auto-auth\` or \`--token\`. Install background services with \`cfpipe service install\`.`,
+        html: `
+          <h1 class="text-2xl font-semibold tracking-tight text-white">Bearer Auth &amp; Background Services</h1>
+          <h2 id="sec-auth" class="mt-8 text-lg font-semibold text-white">Optional Bearer Proxy</h2>
+          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">By default no token is required. When you pass <code class="font-mono text-white">--token &lt;secret&gt;</code> or <code class="font-mono text-white">--auto-auth</code>, <code class="font-mono text-white">cfpipe</code> starts a lightweight local reverse proxy using <code class="font-mono text-neutral-200">crypto.timingSafeEqual</code> before forwarding to your app.</p>
+          <h2 id="sec-svc" class="mt-10 text-lg font-semibold text-white">systemd &amp; launchd</h2>
+          <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Keep an MCP server or local API online across reboots without keeping a terminal open:</p>
+          <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
+            <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#e5e5e5]"><code>cfpipe service install --prefix laptop \\
+  --cmd "npx -y @modelcontextprotocol/server-filesystem /workspace"
 
-const port = await findFreePort();
-const server = http.createServer((req, res) => {
-  res.writeHead(200, { "Content-Type": "application/json" });
-  res.end(JSON.stringify({ ok: true, path: req.url }));
-});
-await new Promise((r) => server.listen(port, "127.0.0.1", r));
-
-const handle = await startTunnel({
-  prefix: "sdk-demo",
-  domain: "faaris.tech",
-  suffix: "",
-  port,
-  token: "cfpipe-demo-token",
-});
-
-console.log("Live at:", handle.publicUrl);`
+cfpipe service uninstall --prefix laptop</code></pre>
+          </div>
+        `
       }
     };
 
-    let currentMode = "mcp";
-    let toastTimer = null;
+    // ---------- STATE & HELPERS ----------
+    let currentView = "overview";
+    let currentDocKey = "installation";
+    let currentMode = "port";
+
+    const PROFILE_STORAGE_KEY = "cfpipe_docs_profiles_v2";
+    const DEFAULT_PROFILES = {
+      "local-api": { mode: "port", prefix: "api", domain: "faaris.tech", suffix: "", port: "3000", cmd: "npx -y @modelcontextprotocol/server-filesystem /workspace", auth: "none", token: "", osTarget: "linux" },
+      "mcp-basic": { mode: "mcp", prefix: "laptop", domain: "faaris.tech", suffix: "", port: "auto", cmd: "npx -y @modelcontextprotocol/server-filesystem /workspace", auth: "none", token: "", osTarget: "linux" }
+    };
+
+    function loadStoredProfiles() {
+      try {
+        const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+        if (raw) return Object.assign({}, DEFAULT_PROFILES, JSON.parse(raw));
+      } catch (_) {}
+      return Object.assign({}, DEFAULT_PROFILES);
+    }
+    let savedProfiles = loadStoredProfiles();
+    function persistProfiles() {
+      try { localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(savedProfiles)); } catch (_) {}
+    }
+
+    function sanitize(raw) {
+      return (raw || "app").toLowerCase().trim().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "app";
+    }
 
     function showToast(msg) {
-      const el = document.getElementById("toast");
-      document.getElementById("toast-msg").textContent = msg;
-      el.classList.remove("hidden");
-      el.classList.add("flex");
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.add("hidden");
-        el.classList.remove("flex");
-      }, 2000);
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("opacity-0", "translate-y-2");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("opacity-0", "translate-y-2"), 1800);
     }
 
     function copyText(text) {
@@ -680,123 +1051,94 @@ console.log("Live at:", handle.publicUrl);`
         fallbackCopy(text);
       }
     }
-
     function fallbackCopy(text) {
       const ta = document.createElement("textarea");
       ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
-      try {
-        document.execCommand("copy");
-        showToast("Copied to clipboard");
-      } catch {
-        showToast("Copy failed");
-      }
+      document.execCommand("copy");
       document.body.removeChild(ta);
+      showToast("Copied to clipboard");
     }
 
-    function renderPackage(key) {
-      const pkg = PACKAGES[key];
-      const card = document.getElementById("pkg-detail-card");
-      card.innerHTML = `
-        <div class="lg:col-span-5 flex flex-col justify-between gap-4">
-          <div>
-            <div class="flex items-center gap-2">
-              <h3 class="font-mono text-xl font-bold text-white">${pkg.name}</h3>
-              <span class="rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-orange-300">${pkg.badge}</span>
-            </div>
-            <p class="mt-2 text-sm leading-relaxed text-slate-300">${pkg.summary}</p>
-            <ul class="mt-4 space-y-2 text-xs text-slate-300">
-              ${pkg.highlights.map((h) => `<li class="flex items-start gap-2"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-orange-400"></span><span>${h}</span></li>`).join("")}
-            </ul>
-          </div>
-          <div class="flex items-center justify-between rounded-xl border border-slate-700/80 bg-slate-950 px-3.5 py-2.5 font-mono text-xs text-emerald-300">
-            <code id="pkg-install-line">${pkg.install}</code>
-            <button type="button" data-copy-target="pkg-install-line" class="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Copy install">
-              <i data-lucide="copy" class="h-3.5 w-3.5"></i>
-            </button>
-          </div>
-        </div>
-        <div class="lg:col-span-7">
-          <div class="mb-1.5 flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">${pkg.snippetLabel}</span>
-            <button type="button" data-copy-target="pkg-snippet-code" class="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white">
-              <i data-lucide="copy" class="h-3 w-3"></i>
-              <span>Copy</span>
-            </button>
-          </div>
-          <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-200"><code id="pkg-snippet-code"></code></pre>
-        </div>
-      `;
-      document.getElementById("pkg-snippet-code").textContent = pkg.snippet;
+    // ---------- VIEW SWITCHING ----------
+    function setView(viewName) {
+      currentView = viewName;
+      document.querySelectorAll(".view-panel").forEach((el) => el.classList.add("hidden"));
+      document.getElementById(`view-${viewName}`).classList.remove("hidden");
+      document.querySelectorAll(".view-nav-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-view") === viewName;
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("bg-white/5", active);
+        btn.classList.toggle("text-[#8a8a8a]", !active);
+      });
+      window.scrollTo({ top: 0, behavior: "instant" });
       if (window.lucide) lucide.createIcons();
     }
 
-    function renderDemo(key) {
-      const d = DEMOS[key];
-      document.getElementById("demo-title").textContent = d.title;
-      document.getElementById("demo-desc").textContent = d.desc;
-      document.getElementById("demo-code").textContent = d.code;
+    // ---------- OVERVIEW PACKAGE RENDER ----------
+    function renderOverviewPkg(key) {
+      const p = PACKAGES[key];
+      document.getElementById("ov-pkg-name").textContent = p.name;
+      document.getElementById("ov-pkg-badge").textContent = p.badge;
+      document.getElementById("ov-pkg-desc").textContent = p.desc;
+      document.getElementById("ov-pkg-install").textContent = p.install;
+      document.getElementById("ov-pkg-code-label").textContent = p.codeLabel;
+      document.getElementById("ov-pkg-code").textContent = p.code;
+      const ul = document.getElementById("ov-pkg-bullets");
+      ul.innerHTML = "";
+      p.bullets.forEach((b) => {
+        const li = document.createElement("li");
+        li.className = "flex items-start gap-2";
+        li.innerHTML = `<span class="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#ff5d1f]"></span><span>${b.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span>`;
+        ul.appendChild(li);
+      });
     }
 
-    function sanitize(raw) {
-      return (raw || "app").toLowerCase().trim().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "app";
-    }
+    // ---------- DOCS RENDER ----------
+    function renderDoc(key) {
+      currentDocKey = key;
+      const page = DOC_PAGES[key] || DOC_PAGES.installation;
+      document.getElementById("docs-content").innerHTML = page.html;
 
-    const PROFILE_STORAGE_KEY = "cfpipe_docs_profiles_v1";
-    const DEFAULT_PROFILES = {
-      "local-api": {
-        mode: "port",
-        prefix: "api",
-        domain: "faaris.tech",
-        suffix: "",
-        port: "3000",
-        cmd: "npx -y @modelcontextprotocol/server-filesystem /workspace",
-        auth: "none",
-        token: "",
-        osTarget: "linux"
-      },
-      "mcp-basic": {
-        mode: "mcp",
-        prefix: "laptop",
-        domain: "faaris.tech",
-        suffix: "",
-        port: "auto",
-        cmd: "npx -y @modelcontextprotocol/server-filesystem /workspace",
-        auth: "none",
-        token: "",
-        osTarget: "linux"
-      }
-    };
+      const toc = document.getElementById("docs-toc");
+      toc.innerHTML = "";
+      page.toc.forEach((item, idx) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<a href="#${item.id}" class="-ml-px block border-l border-transparent pl-3 text-[#737373] transition hover:text-white ${idx === 0 ? "toc-active" : ""}">${item.label}</a>`;
+        toc.appendChild(li);
+      });
 
-    function loadStoredProfiles() {
-      try {
-        const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === "object") {
-            return Object.assign({}, DEFAULT_PROFILES, parsed);
+      document.querySelectorAll(".doc-nav-item").forEach((btn) => {
+        btn.classList.toggle("doc-nav-active", btn.getAttribute("data-doc") === key);
+      });
+
+      // Wire inner install tabs if present
+      document.querySelectorAll(".doc-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".doc-tab-btn").forEach((b) => {
+            b.classList.remove("doc-tab-active", "text-white");
+            b.classList.add("text-[#737373]");
+          });
+          btn.classList.add("doc-tab-active", "text-white");
+          btn.classList.remove("text-[#737373]");
+          const codeEl = document.getElementById("doc-code-install");
+          if (codeEl) {
+            codeEl.textContent = btn.getAttribute("data-doc-tab") === "install-npx"
+              ? "npx cfpipe-cli 3000 --prefix api"
+              : "npm install -g cfpipe-cli";
           }
-        }
-      } catch (_) {}
-      return Object.assign({}, DEFAULT_PROFILES);
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
     }
 
-    let savedProfiles = loadStoredProfiles();
-
-    function persistProfiles() {
-      try {
-        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(savedProfiles));
-      } catch (_) {}
-    }
-
+    // ---------- PLAYGROUND ----------
     function renderProfileSelect(selectedName) {
       const sel = document.getElementById("inp-profile-select");
-      const names = Object.keys(savedProfiles);
       sel.innerHTML = "";
-      names.forEach((name) => {
+      Object.keys(savedProfiles).forEach((name) => {
         const opt = document.createElement("option");
         opt.value = name;
         opt.textContent = name;
@@ -814,20 +1156,11 @@ console.log("Live at:", handle.publicUrl);`
         `domain: ${state.domain}`
       ];
       if (state.suffix) lines.push(`suffix: "${state.suffix}"`);
-      if (state.mode === "mcp" || state.mode === "service") {
-        lines.push(`cmd: "${state.cmd}"`);
-      }
-      if (state.mode !== "vite" && state.port && state.port !== "auto") {
-        lines.push(`port: ${state.port}`);
-      }
-      if (state.auth === "auto") {
-        lines.push(`autoAuth: true`);
-      } else if (state.auth === "custom" && state.token) {
-        lines.push(`token: "${state.token}"`);
-      }
-      if (state.mode === "service") {
-        lines.push(`serviceOs: ${state.osTarget}`);
-      }
+      if (state.mode === "mcp" || state.mode === "service") lines.push(`cmd: "${state.cmd}"`);
+      if (state.mode !== "vite" && state.port && state.port !== "auto") lines.push(`port: ${state.port}`);
+      if (state.auth === "auto") lines.push(`autoAuth: true`);
+      else if (state.auth === "custom" && state.token) lines.push(`token: "${state.token}"`);
+      if (state.mode === "service") lines.push(`serviceOs: ${state.osTarget}`);
       return lines.join("\n");
     }
 
@@ -855,59 +1188,35 @@ console.log("Live at:", handle.publicUrl);`
       const url = `https://${host}${isMcp ? "/mcp" : ""}`;
       document.getElementById("out-url").textContent = url;
 
-      const primaryLabel = document.getElementById("out-primary-label");
-      const secondaryLabel = document.getElementById("out-secondary-label");
-      const outPrimary = document.getElementById("out-primary");
-      const outSecondary = document.getElementById("out-secondary");
-      const secWrap = document.getElementById("out-secondary-wrap");
-      const outYaml = document.getElementById("out-yaml");
-      const outYamlLabel = document.getElementById("out-yaml-label");
-
       const authFlag = auth === "auto" ? " --auto-auth" : auth === "custom" && token ? ` --token "${token}"` : "";
       const suffixFlag = suffix ? ` --suffix "${suffix}"` : "";
       const domainFlag = domain === "faaris.tech" ? "" : ` --domain ${domain}`;
       const portFlag = portRaw && portRaw !== "auto" ? ` --port ${portRaw}` : "";
 
-      if (currentMode === "mcp") {
-        primaryLabel.textContent = useProfile ? "CLI Command (Using Profile)" : "CLI Command";
-        if (useProfile) {
-          outPrimary.textContent = `# Save profile once
-cfpipe config set --profile ${activeProfile} --cmd "${cmd}" --prefix ${prefix}${domainFlag}${suffixFlag}${portFlag}${authFlag} --save
+      const primaryLabel = document.getElementById("out-primary-label");
+      const secondaryLabel = document.getElementById("out-secondary-label");
+      const outPrimary = document.getElementById("out-primary");
+      const outSecondary = document.getElementById("out-secondary");
 
-# Load and run anytime
-cfpipe --profile ${activeProfile}
-# Or load directly from file
-cfpipe --config ./config.yaml`;
-        } else {
-          outPrimary.textContent = `cfpipe --cmd "${cmd}" --prefix ${prefix}${domainFlag}${suffixFlag}${portFlag}${authFlag}`;
-        }
-        secWrap.classList.remove("hidden");
-        secondaryLabel.textContent = "MCP Client Config (Claude / Cursor)";
-        const entry = { type: "http", url };
-        if (auth === "auto") {
-          entry.headers = { Authorization: "Bearer <PRINTED_AUTO_TOKEN>" };
-        } else if (auth === "custom" && token) {
-          entry.headers = { Authorization: `Bearer ${token}` };
-        }
-        outSecondary.textContent = JSON.stringify({ mcpServers: { [prefix]: entry } }, null, 2);
-      } else if (currentMode === "port") {
+      if (currentMode === "port") {
         const portNum = portRaw && portRaw !== "auto" ? portRaw : "3000";
         primaryLabel.textContent = useProfile ? "CLI Command (Using Profile)" : "CLI Command";
-        if (useProfile) {
-          outPrimary.textContent = `# Save profile once
-cfpipe config set --profile ${activeProfile} --port ${portNum} --prefix ${prefix}${domainFlag}${suffixFlag}${authFlag} --save
-
-# Load and run anytime
-cfpipe --profile ${activeProfile}
-# Or load directly from file
-cfpipe --config ./config.yaml`;
-        } else {
-          outPrimary.textContent = `cfpipe ${portNum} --prefix ${prefix}${domainFlag}${suffixFlag}${authFlag}`;
-        }
-        secWrap.classList.remove("hidden");
+        outPrimary.textContent = useProfile
+          ? `# Save once\ncfpipe config set --profile ${activeProfile} --port ${portNum} --prefix ${prefix}${domainFlag}${suffixFlag}${authFlag} --save\n\n# Load & run\ncfpipe --profile ${activeProfile}`
+          : `cfpipe ${portNum} --prefix ${prefix}${domainFlag}${suffixFlag}${authFlag}`;
         secondaryLabel.textContent = "Test with curl";
         const hdr = auth === "auto" ? ` -H "Authorization: Bearer <TOKEN>"` : auth === "custom" && token ? ` -H "Authorization: Bearer ${token}"` : "";
         outSecondary.textContent = `curl -i${hdr} ${url}`;
+      } else if (currentMode === "mcp") {
+        primaryLabel.textContent = useProfile ? "CLI Command (Using Profile)" : "CLI Command";
+        outPrimary.textContent = useProfile
+          ? `# Save once\ncfpipe config set --profile ${activeProfile} --cmd "${cmd}" --prefix ${prefix}${domainFlag}${suffixFlag}${portFlag}${authFlag} --save\n\n# Load & run\ncfpipe --profile ${activeProfile}`
+          : `cfpipe --cmd "${cmd}" --prefix ${prefix}${domainFlag}${suffixFlag}${portFlag}${authFlag}`;
+        secondaryLabel.textContent = "MCP Client Config";
+        const entry = { type: "http", url };
+        if (auth === "auto") entry.headers = { Authorization: "Bearer <PRINTED_AUTO_TOKEN>" };
+        else if (auth === "custom" && token) entry.headers = { Authorization: `Bearer ${token}` };
+        outSecondary.textContent = JSON.stringify({ mcpServers: { [prefix]: entry } }, null, 2);
       } else if (currentMode === "vite") {
         primaryLabel.textContent = "vite.config.ts";
         const lines = [
@@ -915,39 +1224,42 @@ cfpipe --config ./config.yaml`;
           domain !== "faaris.tech" ? `      domain: "${domain}",` : null,
           suffix ? `      suffix: "${suffix}",` : null,
           auth === "auto" ? `      autoAuth: true,` : auth === "custom" && token ? `      token: "${token}",` : null,
-          useProfile ? `      profile: "${activeProfile}",` : null,
+          useProfile ? `      profile: "${activeProfile}",` : null
         ].filter(Boolean);
         outPrimary.textContent = `import { defineConfig } from "vite";\nimport { cfpipePlugin } from "vite-plugin-cfpipe";\n\nexport default defineConfig({\n  plugins: [\n    cfpipePlugin({\n${lines.join("\n")}\n    }),\n  ],\n});`;
-        secWrap.classList.remove("hidden");
-        secondaryLabel.textContent = "Start Dev Server";
+        secondaryLabel.textContent = "Install & Run";
         outSecondary.textContent = `npm install -D vite-plugin-cfpipe\nnpm run dev`;
-      } else if (currentMode === "service") {
-        primaryLabel.textContent = "Install Background Service Command";
+      } else {
+        primaryLabel.textContent = "Install Background Service";
         const svcAuth = auth === "custom" && token ? ` --token "${token}"` : "";
         const profileArg = useProfile ? ` --profile ${activeProfile}` : "";
         outPrimary.textContent = `cfpipe service install --prefix ${prefix} --cmd "${cmd}"${domainFlag}${suffixFlag}${portFlag}${svcAuth}${profileArg}`;
-        secWrap.classList.remove("hidden");
-        if (osTarget === "linux") {
-          secondaryLabel.textContent = `Generated ~/.config/systemd/user/cfpipe-${prefix}.service`;
-          outSecondary.textContent = `[Unit]\nDescription=cfpipe tunnel (${prefix})\nAfter=network-online.target\n\n[Service]\nType=simple\nExecStart=cfpipe --prefix ${prefix} --cmd "${cmd}"${svcAuth}${profileArg}\nRestart=always\nRestartSec=5\n\n[Install]\nWantedBy=default.target`;
-        } else {
-          secondaryLabel.textContent = `Generated ~/Library/LaunchAgents/com.cfpipe.${prefix}.plist`;
-          outSecondary.textContent = `<plist version="1.0"><dict>\n  <key>Label</key><string>com.cfpipe.${prefix}</string>\n  <key>RunAtLoad</key><true/>\n  <key>KeepAlive</key><true/>\n</dict></plist>`;
-        }
+        secondaryLabel.textContent = osTarget === "linux" ? `~/.config/systemd/user/cfpipe-${prefix}.service` : `~/Library/LaunchAgents/com.cfpipe.${prefix}.plist`;
+        outSecondary.textContent = osTarget === "linux"
+          ? `[Unit]\nDescription=cfpipe tunnel (${prefix})\nAfter=network-online.target\n\n[Service]\nExecStart=cfpipe --prefix ${prefix} --cmd "${cmd}"${svcAuth}${profileArg}\nRestart=always\n\n[Install]\nWantedBy=default.target`
+          : `<plist version="1.0"><dict>\n  <key>Label</key><string>com.cfpipe.${prefix}</string>\n  <key>RunAtLoad</key><true/>\n  <key>KeepAlive</key><true/>\n</dict></plist>`;
       }
 
-      outYamlLabel.textContent = `config.yaml (Profile: ${activeProfile})`;
-      outYaml.textContent = buildConfigYaml({
-        mode: currentMode,
-        prefix,
-        domain,
-        suffix,
-        port: portRaw,
-        cmd,
-        auth,
-        token,
-        osTarget
-      }, activeProfile);
+      document.getElementById("out-yaml-label").textContent = `config.yaml (Profile: ${activeProfile})`;
+      document.getElementById("out-yaml").textContent = buildConfigYaml({ mode: currentMode, prefix, domain, suffix, port: portRaw, cmd, auth, token, osTarget }, activeProfile);
+    }
+
+    function runCollisionSim() {
+      const scenario = document.getElementById("sim-scenario").value;
+      const base = "laptop";
+      const lines = [`$ cfpipe --prefix ${base} 3000`];
+      if (scenario === "free") {
+        lines.push(`Checking tunnel "cfpipe-${base}"...`, `✓ Status: free — creating cfpipe-${base}`, `✓ Live: https://${base}.faaris.tech`);
+      } else if (scenario === "mine") {
+        lines.push(`Checking tunnel "cfpipe-${base}"...`, `✓ Local credentials found (status: mine)`, `✓ Reusing -> https://${base}.faaris.tech`);
+      } else if (scenario === "collision-1") {
+        lines.push(`⚠ "${base}.faaris.tech" is owned by another device.`, `  [1-digit 1/3] "${base}-4" taken`, `✓ Fallback: https://${base}-7.faaris.tech`);
+      } else if (scenario === "collision-2") {
+        lines.push(`⚠ "${base}.faaris.tech" is owned by another device.`, `  1-digit (3/3) taken, [2-digit 1/5] "${base}-41" taken`, `✓ Fallback: https://${base}-63.faaris.tech`);
+      } else {
+        lines.push(`⚠ "${base}.faaris.tech" is owned by another device.`, `✗ Exhausted 1-digit (3/3), 2-digit (5/5), 3-digit (10/10).`, `  Tip: choose another --prefix or pass --force.`);
+      }
+      document.getElementById("collision-log").textContent = lines.join("\n");
     }
 
     function runAuthSim(headerVal) {
@@ -956,116 +1268,86 @@ cfpipe --config ./config.yaml`;
       const out = document.getElementById("sim-response");
       if (headerVal === "Bearer cfpipe-demo-token") {
         badge.textContent = "HTTP/2 200 OK";
-        badge.className = "rounded px-2 py-0.5 font-mono text-[11px] font-semibold bg-emerald-500/20 text-emerald-300";
-        out.textContent = JSON.stringify({
-          demo: "cfpipe-sdk",
-          message: "Authorized and forwarded to upstream!",
-          upstream: "http://127.0.0.1:37789/status"
-        }, null, 2);
+        badge.className = "border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] text-emerald-400";
+        out.textContent = JSON.stringify({ ok: true, forwardedTo: "http://127.0.0.1:3000" }, null, 2);
       } else {
         badge.textContent = "HTTP/2 401 Unauthorized";
-        badge.className = "rounded px-2 py-0.5 font-mono text-[11px] font-semibold bg-rose-500/20 text-rose-300";
-        out.textContent = JSON.stringify({
-          error: "Unauthorized: invalid or missing Bearer token"
-        }, null, 2);
+        badge.className = "border border-rose-500/40 bg-rose-500/10 px-2 py-0.5 font-mono text-[11px] text-rose-400";
+        out.textContent = JSON.stringify({ error: "Unauthorized: invalid or missing Bearer token" }, null, 2);
       }
     }
 
-    function runCollisionSim() {
-      const scenario = document.getElementById("sim-scenario").value;
-      const log = document.getElementById("collision-log");
-      const base = "laptop";
-      const lines = [`$ cfpipe --prefix ${base} --cmd "npx -y @modelcontextprotocol/server-filesystem /workspace"`];
-
-      if (scenario === "free") {
-        lines.push(`Checking Cloudflare for tunnel "cfpipe-${base}"...`);
-        lines.push(`✓ Status: free — creating tunnel cfpipe-${base}`);
-        lines.push(`✓ Live at: https://${base}.faaris.tech/mcp`);
-      } else if (scenario === "mine") {
-        lines.push(`Checking Cloudflare for tunnel "cfpipe-${base}"...`);
-        lines.push(`✓ Found local credentials ~/.cloudflared/a2b7d0dd-...json (status: mine)`);
-        lines.push(`✓ Reusing existing tunnel -> https://${base}.faaris.tech/mcp`);
-      } else if (scenario === "collision-1") {
-        lines.push(`⚠ [cfpipe] "${base}.faaris.tech" is already in use by another device.`);
-        lines.push(`  Tunnel: cfpipe-${base} (ID: 8f3a1c2e-9410-4b12-90ab-112233445566)`);
-        lines.push(`  Trying random suffixes (1-digit x3, 2-digit x5, 3-digit x10)...`);
-        lines.push(`  [1-digit 1/3] "${base}-4" taken (Tunnel: cfpipe-${base}-4)`);
-        lines.push(`✓ [cfpipe] Using fallback: ${base}-7.faaris.tech`);
-        lines.push(`✓ Live at: https://${base}-7.faaris.tech/mcp`);
-      } else if (scenario === "collision-2") {
-        lines.push(`⚠ [cfpipe] "${base}.faaris.tech" is already in use by another device.`);
-        lines.push(`  [1-digit 1/3] "${base}-2" taken`);
-        lines.push(`  [1-digit 2/3] "${base}-9" taken`);
-        lines.push(`  [1-digit 3/3] "${base}-5" taken`);
-        lines.push(`  [2-digit 1/5] "${base}-41" taken`);
-        lines.push(`✓ [cfpipe] Using fallback: ${base}-63.faaris.tech`);
-        lines.push(`✓ Live at: https://${base}-63.faaris.tech/mcp`);
-      } else {
-        lines.push(`⚠ [cfpipe] "${base}.faaris.tech" is already in use by another device.`);
-        lines.push(`  Exhausted 1-digit (3/3), 2-digit (5/5), and 3-digit (10/10) retries.`);
-        lines.push(`✗ Error: Failed to allocate a free prefix for "${base}" after all retry stages.`);
-        lines.push(`  Tip: Pick another --prefix or pass --force to intentionally overwrite DNS.`);
-      }
-
-      log.textContent = lines.join("\n");
-    }
-
-    // Event delegation for copy buttons
+    // ---------- EVENT WIRING ----------
     document.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-copy-target]");
-      if (!btn) return;
-      const target = document.getElementById(btn.getAttribute("data-copy-target"));
-      if (target) copyText(target.textContent || "");
+      const copyBtn = e.target.closest("[data-copy-target]");
+      if (copyBtn) {
+        const el = document.getElementById(copyBtn.getAttribute("data-copy-target"));
+        if (el) copyText(el.textContent || "");
+        return;
+      }
+      const jumpBtn = e.target.closest("[data-jump-view]");
+      if (jumpBtn) setView(jumpBtn.getAttribute("data-jump-view"));
     });
 
-    // Package tabs
-    document.querySelectorAll(".pkg-tab").forEach((btn) => {
+    document.querySelectorAll(".view-nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setView(btn.getAttribute("data-view")));
+    });
+    document.getElementById("brand-home-btn").addEventListener("click", () => setView("overview"));
+    document.getElementById("hero-open-docs").addEventListener("click", () => setView("docs"));
+    document.getElementById("hero-copy-install").addEventListener("click", () => copyText("npm install -g cfpipe-cli"));
+
+    document.querySelectorAll(".pkg-pill").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".pkg-tab").forEach((b) => {
-          b.classList.remove("tab-active");
-          b.classList.add("text-slate-400");
-        });
-        btn.classList.add("tab-active");
-        btn.classList.remove("text-slate-400");
-        renderPackage(btn.getAttribute("data-pkg-tab"));
+        document.querySelectorAll(".pkg-pill").forEach((b) => b.classList.remove("pill-tab-active"));
+        btn.classList.add("pill-tab-active");
+        renderOverviewPkg(btn.getAttribute("data-pkg"));
       });
     });
 
-    // Demo tabs
-    document.querySelectorAll(".demo-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".demo-tab").forEach((b) => {
-          b.classList.remove("tab-active");
-          b.classList.add("text-slate-400");
-        });
-        btn.classList.add("tab-active");
-        btn.classList.remove("text-slate-400");
-        renderDemo(btn.getAttribute("data-demo-tab"));
+    document.querySelectorAll(".doc-nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => renderDoc(btn.getAttribute("data-doc")));
+    });
+
+    document.getElementById("docs-search").addEventListener("input", (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      document.querySelectorAll(".doc-nav-item").forEach((btn) => {
+        const match = !q || btn.textContent.toLowerCase().includes(q);
+        btn.parentElement.classList.toggle("hidden", !match);
       });
     });
 
-    // Mode pills
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setView("docs");
+        document.getElementById("docs-search").focus();
+      }
+    });
+
+    document.getElementById("btn-copy-doc-md").addEventListener("click", () => {
+      const page = DOC_PAGES[currentDocKey];
+      if (page) copyText(page.markdown);
+    });
+
     document.querySelectorAll(".mode-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         currentMode = btn.getAttribute("data-mode");
         document.querySelectorAll(".mode-btn").forEach((b) => {
-          b.classList.remove("pill-active");
-          b.classList.add("bg-slate-900", "text-slate-300");
+          b.classList.remove("pill-tab-active");
+          b.classList.add("bg-[#111]");
         });
-        btn.classList.add("pill-active");
-        btn.classList.remove("bg-slate-900", "text-slate-300");
+        btn.classList.add("pill-tab-active");
+        btn.classList.remove("bg-[#111]");
         updateBuilder();
       });
     });
 
-    // Builder inputs
     ["inp-prefix", "inp-domain", "inp-suffix", "inp-port", "inp-cmd", "inp-auth", "inp-token", "inp-os", "inp-use-profile", "inp-profile-name", "inp-profile-select"].forEach((id) => {
       const el = document.getElementById(id);
       el.addEventListener("input", updateBuilder);
       el.addEventListener("change", updateBuilder);
     });
 
-    // Save profile
     document.getElementById("btn-save-profile").addEventListener("click", () => {
       const rawName = document.getElementById("inp-profile-name").value.trim() || document.getElementById("inp-profile-select").value || "default";
       const name = sanitize(rawName);
@@ -1087,22 +1369,20 @@ cfpipe --config ./config.yaml`;
       showToast(`Saved profile "${name}"`);
     });
 
-    // Load profile
     document.getElementById("btn-load-profile").addEventListener("click", () => {
       const name = document.getElementById("inp-profile-select").value;
       const p = savedProfiles[name];
       if (!p) return;
-      currentMode = p.mode || "mcp";
+      currentMode = p.mode || "port";
       document.querySelectorAll(".mode-btn").forEach((b) => {
-        const isMatch = b.getAttribute("data-mode") === currentMode;
-        b.classList.toggle("pill-active", isMatch);
-        b.classList.toggle("bg-slate-900", !isMatch);
-        b.classList.toggle("text-slate-300", !isMatch);
+        const m = b.getAttribute("data-mode") === currentMode;
+        b.classList.toggle("pill-tab-active", m);
+        b.classList.toggle("bg-[#111]", !m);
       });
-      document.getElementById("inp-prefix").value = p.prefix || "laptop";
+      document.getElementById("inp-prefix").value = p.prefix || "api";
       document.getElementById("inp-domain").value = p.domain || "faaris.tech";
       document.getElementById("inp-suffix").value = p.suffix || "";
-      document.getElementById("inp-port").value = p.port || "auto";
+      document.getElementById("inp-port").value = p.port || "3000";
       document.getElementById("inp-cmd").value = p.cmd || "npx -y @modelcontextprotocol/server-filesystem /workspace";
       document.getElementById("inp-auth").value = p.auth || "none";
       document.getElementById("inp-token").value = p.token || "";
@@ -1112,7 +1392,6 @@ cfpipe --config ./config.yaml`;
       showToast(`Loaded profile "${name}"`);
     });
 
-    // Delete profile
     document.getElementById("btn-delete-profile").addEventListener("click", () => {
       const name = document.getElementById("inp-profile-select").value;
       if (Object.keys(savedProfiles).length <= 1) {
@@ -1121,48 +1400,38 @@ cfpipe --config ./config.yaml`;
       }
       delete savedProfiles[name];
       persistProfiles();
-      const first = Object.keys(savedProfiles)[0];
-      renderProfileSelect(first);
+      renderProfileSelect(Object.keys(savedProfiles)[0]);
       document.getElementById("inp-profile-name").value = "";
       updateBuilder();
-      showToast(`Deleted profile "${name}"`);
+      showToast(`Deleted "${name}"`);
     });
 
-    // Download config.yaml
     document.getElementById("btn-download-yaml").addEventListener("click", () => {
-      const yamlText = document.getElementById("out-yaml").textContent || "";
-      const blob = new Blob([yamlText + "\n"], { type: "text/yaml;charset=utf-8" });
-      const blobUrl = URL.createObjectURL(blob);
+      const yaml = document.getElementById("out-yaml").textContent || "";
+      const blob = new Blob([yaml + "\n"], { type: "text/yaml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = blobUrl;
+      a.href = url;
       a.download = "config.yaml";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(blobUrl);
+      URL.revokeObjectURL(url);
       showToast("Downloaded config.yaml");
     });
 
-    // Auth proxy sim buttons
+    document.getElementById("run-collision-sim").addEventListener("click", runCollisionSim);
     document.getElementById("sim-send-valid").addEventListener("click", () => runAuthSim("Bearer cfpipe-demo-token"));
     document.getElementById("sim-send-missing").addEventListener("click", () => runAuthSim(""));
     document.getElementById("sim-send-custom").addEventListener("click", () => runAuthSim(document.getElementById("sim-auth-header").value));
 
-    // Collision sim
-    document.getElementById("run-collision-sim").addEventListener("click", runCollisionSim);
-
-    // Mobile menu
-    document.getElementById("mobile-menu-btn").addEventListener("click", () => {
-      document.getElementById("mobile-menu").classList.toggle("hidden");
-    });
-
     // Initial render
-    renderProfileSelect("mcp-basic");
-    renderPackage("cli");
-    renderDemo("vite");
+    renderOverviewPkg("cli");
+    renderDoc("installation");
+    renderProfileSelect("local-api");
     updateBuilder();
     runAuthSim("Bearer cfpipe-demo-token");
-    if (window.lucide) lucide.createIcons();
+    setView("overview");
   </script>
 </body>
 </html>
