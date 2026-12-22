@@ -56,8 +56,8 @@ describe("cfpipe-sdk service definitions, locks, and explicit errors", () => {
         {
           prefix: "laptop",
           tunnelName: "cfpipe-laptop",
-          hostname: "laptop-mcp.faaris.tech",
-          publicUrl: "https://laptop-mcp.faaris.tech",
+          hostname: "laptop-mcp.example.com",
+          publicUrl: "https://laptop-mcp.example.com",
           port: 8001,
           pid: process.pid,
           startedAt: new Date().toISOString(),
@@ -73,8 +73,8 @@ describe("cfpipe-sdk service definitions, locks, and explicit errors", () => {
           {
             prefix: "laptop",
             tunnelName: "cfpipe-laptop",
-            hostname: "laptop-mcp.faaris.tech",
-            publicUrl: "https://laptop-mcp.faaris.tech",
+            hostname: "laptop-mcp.example.com",
+            publicUrl: "https://laptop-mcp.example.com",
             port: 8001,
             pid: process.pid + 1,
             startedAt: new Date().toISOString(),
@@ -91,17 +91,17 @@ describe("cfpipe-sdk service definitions, locks, and explicit errors", () => {
   });
 
   it("formats explicit cloudflared errors and MCP client JSON snippet", () => {
-    const installErr = new CloudflaredNotInstalledError(getInstallHint("darwin"));
+    const installErr = new CloudflaredNotInstalledError(getInstallHint());
     assert.match(installErr.message, /cloudflared is not installed/);
-    assert.match(installErr.message, /brew install cloudflared/);
+    assert.match(installErr.message, /developers\.cloudflare\.com/);
 
     const authErr = new CloudflaredNotAuthenticatedError("/home/u/.cloudflared/cert.pem");
     assert.match(authErr.message, /cloudflared tunnel login/);
 
     const cfg = JSON.parse(
-      formatMcpClientConfig("laptop", "https://laptop-mcp.faaris.tech/mcp", "tok")
+      formatMcpClientConfig("laptop", "https://laptop-mcp.example.com/mcp", "tok")
     );
-    assert.equal(cfg.mcpServers.laptop.url, "https://laptop-mcp.faaris.tech/mcp");
+    assert.equal(cfg.mcpServers.laptop.url, "https://laptop-mcp.example.com/mcp");
     assert.equal(cfg.mcpServers.laptop.headers.Authorization, "Bearer tok");
   });
 });

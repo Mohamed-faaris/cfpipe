@@ -1,26 +1,33 @@
 import {
-  DEFAULT_DOMAIN,
-  DEFAULT_SUFFIX,
+  resolveEffectiveConfig,
   startTunnel,
   type ExposeHandle,
+  type RetryConfig,
   type RetryStage,
+  type TransportProtocol,
 } from "cfpipe-sdk";
 import type { Plugin } from "vite";
 
 export interface CfpipeVitePluginOptions {
-  /** Subdomain prefix, e.g. "myapp" -> myapp-mcp.faaris.tech */
+  /** Subdomain prefix, e.g. "myapp" -> myapp.<domain> */
   prefix: string;
-  /** Cloudflare domain (default: CF_DOMAIN env or "faaris.tech") */
+  /** Cloudflare domain (inherits from config.yaml or CFPIPE_DOMAIN when omitted) */
   domain?: string;
-  /** Optional hostname suffix after prefix (default: "") */
+  /** Optional hostname suffix after prefix (default: none) */
   suffix?: string;
-  /** Optional Bearer token to protect the tunneled dev server */
+  /** Optional constant Bearer token (default: none) */
   token?: string;
-  /** Auto-generate a random Bearer token */
+  /** Generate a random Bearer token per run when no constant token is set */
   autoAuth?: boolean;
-  /** Force overwrite if another tunnel owns this prefix (default: false) */
+  /** Optional path to flat config.yaml */
+  configPath?: string;
+  /** Retry overrides */
+  retries?: Partial<RetryConfig>;
+  /** Transport protocol override */
+  protocol?: TransportProtocol;
+  /** Overwrite existing DNS record instead of retrying suffixes */
   force?: boolean;
-  /** Custom duplicate retry stages (default: 1-digit x3, 2-digit x5, 3-digit x10) */
+  /** Optional custom duplicate retry stages */
   stages?: RetryStage[];
   /** Suppress cloudflared logs in Vite terminal (default: true) */
   quiet?: boolean;
@@ -28,16 +35,23 @@ export interface CfpipeVitePluginOptions {
 
 export function cfpipePlugin(options: CfpipeVitePluginOptions): Plugin {
   let handle: ExposeHandle | null = null;
-  const domain = options.domain ?? process.env.CF_DOMAIN ?? DEFAULT_DOMAIN;
+  const eff = resolveEffectiveConfig(
+    {
+      domain: options.domain,
+      suffix: options.suffix,
+    },
+    options.configPath
+  );
 
   return {
     name: "vite-plugin-cfpipe",
     apply: "serve",
 
     config() {
+      if (!eff.domain) return {};
       return {
         server: {
-          allowedHosts: [`.${domain}`],
+          allowedHosts: [`.${eff.domain}`],
         },
       };
     },
@@ -50,11 +64,14 @@ export function cfpipePlugin(options: CfpipeVitePluginOptions): Plugin {
         void startTunnel({
           prefix: options.prefix,
           port,
-          domain,
-          suffix: options.suffix ?? DEFAULT_SUFFIX,
+          domain: options.domain,
+          suffix: options.suffix,
           token: options.token,
           autoAuth: options.autoAuth,
-          force: options.force ?? false,
+          configPath: options.configPath,
+          retries: options.retries,
+          protocol: options.protocol,
+          overwriteDns: options.force,
           stages: options.stages,
           quiet: options.quiet ?? true,
           onWarn: (msg) => server.config.logger.warn(msg),

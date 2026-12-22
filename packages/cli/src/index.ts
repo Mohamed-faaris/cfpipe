@@ -2,24 +2,34 @@
 import { existsSync, readFileSync } from "node:fs";
 import { hostname } from "node:os";
 import { resolve } from "node:path";
+import { createInterface } from "node:readline/promises";
 import {
-  DEFAULT_DOMAIN,
-  DEFAULT_SUFFIX,
+  CLOUDFLARED_DOWNLOADS_URL,
+  DEFAULT_RETRIES,
   deleteTunnel,
+  detectDefaults,
   formatMcpClientConfig,
+  generateAuthToken,
+  getActiveConfigPath,
+  getGlobalConfigPath,
+  getLocalConfigPath,
   installService,
-  listProfiles,
   listTunnels,
-  loadProfile,
+  loadConfig,
+  maskSecret,
   readState,
+  resolveEffectiveConfig,
   runDoctor,
-  saveProfile,
-  serializeProfileYaml,
+  saveConfig,
+  serializeConfigYaml,
+  setConfigKey,
   startTunnel,
   uninstallService,
+  unsetConfigKey,
+  type CfpipeConfig,
   type ExposeHandle,
   type ExposeOptions,
-  type ProfileConfig,
+  type TransportProtocol,
 } from "cfpipe-sdk";
 
 const args = process.argv.slice(2);
@@ -35,16 +45,15 @@ function hasFlag(list: string[], name: string): boolean {
 }
 
 function printHelp(): void {
-  console.log(`cfpipe - Publish local ports and stdio MCP servers via Cloudflare Tunnel
+  console.log(`cfpipe - Dev tool for quick local testing, sharing, and Cloudflare Tunnel access
 
 Usage:
+  cfpipe init [--local] [--out <path>]
   cfpipe <port> --prefix <word> [options]
   cfpipe --cmd "<stdio MCP command>" --prefix <word> [options]
-  cfpipe --profile <name> [overrides]
-  cfpipe --config <path/to/config.yaml> [overrides]
-  cfpipe config set --profile <name> [options] [--out config.yaml]
-  cfpipe config list
-  cfpipe config show <name|path>
+  cfpipe config show [--config <path>]
+  cfpipe config set <key> <value> [--local] [--config <path>]
+  cfpipe config unset <key> [--local] [--config <path>]
   cfpipe up [cfpipe.json]
   cfpipe ls
   cfpipe rm <prefix>
@@ -53,30 +62,34 @@ Usage:
   cfpipe service uninstall --prefix <word>
 
 Options:
-  --prefix <word>     Subdomain prefix (e.g. "laptop" -> laptop.faaris.tech)
-  --domain <domain>   Base domain (default: CF_DOMAIN env or "${DEFAULT_DOMAIN}")
+  --prefix <word>     Subdomain prefix (e.g. "demo" -> demo.<domain>)
+  --domain <domain>   Cloudflare domain (overrides config.yaml & CFPIPE_DOMAIN)
   --suffix <suffix>   Optional hostname suffix (default: none)
-  --port <port>       Local port to expose (auto-picked free port when used with --cmd)
+  --port <port>       Local port to expose (auto-picked free port with --cmd)
   --cmd <command>     Wrap a stdio MCP server with supergateway -> Streamable HTTP
   --base-path <path>  Optional base path (e.g. "/app")
-  --token <secret>    Optional Bearer token required on every request (default: none)
-  --auto-auth         Auto-generate a strong random Bearer token
-  --profile <name>    Optional saved YAML profile name from ~/.cfpipe/profiles/<name>.yaml
-  --config <path>     Optional path to a config.yaml profile file
+  --token <secret>    Constant Bearer token (overrides config.yaml token)
+  --auto-auth         Generate a fresh random Bearer token when no constant token is set
+  --config <path>     Explicit path to flat config.yaml (default: ./cfpipe.yaml or ~/.cfpipe/config.yaml)
+  --protocol <proto>  Transport protocol: auto | http2 | quic
   --no-restart        Disable automatic restart if cloudflared/supergateway exits
   --force             Overwrite existing DNS/tunnel ownership intentionally
   --quiet             Suppress cloudflared and supergateway output
   -h, --help          Show this help message
 
+Config keys (flat config.yaml — no profiles):
+  domain, suffix, token, autoAuth, localHost, protocol,
+  readyTimeoutMs, overwriteDns, cloudflaredBin,
+  retries.collision, retries.startup, retries.delayMs
+
 Examples:
-  cfpipe doctor
-  cfpipe 3000 --prefix api
+  cfpipe init
+  cfpipe 3000 --prefix demo
+  cfpipe config set domain example.com
+  cfpipe config set token my-constant-secret
+  cfpipe config set retries.collision 5
   cfpipe --cmd "npx -y @modelcontextprotocol/server-filesystem /workspace" --prefix laptop
-  cfpipe config set --profile work --prefix api --port 3000 --save
-  cfpipe --profile work
-  cfpipe --config ./config.yaml
-  cfpipe service install --cmd "npx -y @modelcontextprotocol/server-filesystem /workspace" --prefix laptop
-  cfpipe up cfpipe.json
+  cfpipe doctor
 `);
 }
 
@@ -85,8 +98,157 @@ function handleError(err: unknown): never {
   process.exit(1);
 }
 
+async function cmdInit(rest: string[]): Promise<void> {
+  const isLocal = hasFlag(rest, "--local");
+  const explicitOut = getFlag(rest, "--out") ?? getFlag(rest, "--config");
+  const targetPath = explicitOut
+    ? resolve(explicitOut)
+    : isLocal
+      ? getLocalConfigPath()
+      : getGlobalConfigPath();
+
+  const detected = detectDefaults();
+  const prev = detected.existingConfig;
+
+  console.log("cfpipe init — auto-detected environment\n");
+  console.log(
+    `  cloudflared: ${
+      detected.cloudflaredVersion
+        ? `${detected.cloudflaredVersion} (${detected.cloudflaredBin ?? "PATH"})`
+        : `not found — install from ${CLOUDFLARED_DOWNLOADS_URL}`
+    }`
+  );
+  console.log(
+    `  auth cert:   ${
+      detected.hasCert
+        ? detected.certPath
+        : `missing — run "cloudflared tunnel login"`
+    }`
+  );
+  console.log(
+    `  domains:     ${
+      detected.domains.length > 0 ? detected.domains.join(", ") : "(none detected)"
+    }`
+  );
+  if (detected.existingConfigPath) {
+    console.log(`  existing:    ${detected.existingConfigPath}`);
+  }
+  console.log(`  saving to:   ${targetPath}\n`);
+
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  const ask = async (label: string, fallback = ""): Promise<string> => {
+    const hint = fallback ? ` [${fallback}]` : " [none]";
+    const ans = (await rl.question(`${label}${hint}: `)).trim();
+    return ans === "" ? fallback : ans;
+  };
+
+  try {
+    const defaultDomain = prev.domain ?? detected.envHints.domain ?? detected.domains[0] ?? "";
+    const domain = await ask("Default domain (optional)", defaultDomain);
+
+    const defaultSuffix = prev.suffix ?? detected.envHints.suffix ?? "";
+    const suffix = await ask("Custom hostname suffix (optional)", defaultSuffix);
+
+    const defaultAuthMode = prev.token
+      ? "constant"
+      : prev.autoAuth
+        ? "auto"
+        : "none";
+    const authChoiceRaw = (
+      await ask("Auth mode (none | constant | auto)", defaultAuthMode)
+    ).toLowerCase();
+    const authMode =
+      authChoiceRaw === "constant" || authChoiceRaw === "auto"
+        ? authChoiceRaw
+        : "none";
+
+    let token = "";
+    let autoAuth = false;
+    if (authMode === "constant") {
+      const hasExisting = Boolean(prev.token);
+      const tokenPrompt = hasExisting
+        ? "Constant Bearer token (Enter to keep existing, or type new / \"gen\")"
+        : "Constant Bearer token (Enter to auto-generate one, or type secret)";
+      const entered = (await rl.question(`${tokenPrompt}: `)).trim();
+      if (!entered && hasExisting) {
+        token = prev.token!;
+      } else if (!entered || entered === "gen") {
+        token = generateAuthToken();
+        console.log(`  Generated constant token: ${token}`);
+      } else {
+        token = entered;
+      }
+    } else if (authMode === "auto") {
+      autoAuth = true;
+    }
+
+    const colRaw = await ask(
+      "Collision retries",
+      String(prev.retries?.collision ?? DEFAULT_RETRIES.collision)
+    );
+    const startRaw = await ask(
+      "Startup retries",
+      String(prev.retries?.startup ?? DEFAULT_RETRIES.startup)
+    );
+
+    const localHost = await ask(
+      "Local host",
+      prev.localHost ?? detected.envHints.localHost ?? "127.0.0.1"
+    );
+    const protoRaw = (
+      await ask("Protocol (auto | http2 | quic)", prev.protocol ?? detected.envHints.protocol ?? "auto")
+    ).toLowerCase();
+    const protocol: TransportProtocol =
+      protoRaw === "http2" || protoRaw === "quic" ? protoRaw : "auto";
+
+    const overwriteRaw = (
+      await ask("Overwrite DNS on collision? (true | false)", String(prev.overwriteDns ?? false))
+    ).toLowerCase();
+    const overwriteDns = overwriteRaw === "true" || overwriteRaw === "yes" || overwriteRaw === "y";
+
+    const isNonStandardBin =
+      detected.cloudflaredBin &&
+      !/^\/(usr\/)?(local\/)?bin\/cloudflared$/.test(detected.cloudflaredBin);
+
+    const cfg: CfpipeConfig = {
+      domain,
+      suffix,
+      retries: {
+        collision: Math.max(0, Number.parseInt(colRaw, 10) || 0),
+        startup: Math.max(0, Number.parseInt(startRaw, 10) || 0),
+        delayMs: prev.retries?.delayMs ?? DEFAULT_RETRIES.delayMs,
+      },
+      token,
+      autoAuth,
+      localHost,
+      protocol,
+      readyTimeoutMs: prev.readyTimeoutMs ?? 15000,
+      overwriteDns,
+      cloudflaredBin: prev.cloudflaredBin ?? (isNonStandardBin ? detected.cloudflaredBin! : ""),
+    };
+
+    const written = saveConfig(cfg, { path: targetPath });
+    console.log(`\nSaved config to ${written}`);
+    console.log(`  domain:  ${cfg.domain || "(none)"}`);
+    console.log(`  suffix:  ${cfg.suffix || "(none)"}`);
+    console.log(`  auth:    ${authMode}${cfg.token ? ` (${maskSecret(cfg.token)})` : ""}`);
+    console.log(`  retries: collision=${cfg.retries!.collision}, startup=${cfg.retries!.startup}`);
+
+    if (!detected.cloudflaredVersion) {
+      console.log(`\nNext step: install cloudflared from:\n  ${CLOUDFLARED_DOWNLOADS_URL}`);
+    } else if (!detected.hasCert) {
+      console.log(`\nNext step: run once to authorize your domain:\n  cloudflared tunnel login`);
+    } else {
+      console.log(`\nReady! Try: cfpipe 3000 --prefix demo`);
+    }
+  } finally {
+    rl.close();
+  }
+}
+
 async function cmdDoctor(): Promise<void> {
-  const result = runDoctor();
+  const eff = resolveEffectiveConfig({}, getFlag(args, "--config"));
+  const result = runDoctor(eff.cloudflaredBin || "cloudflared");
   console.log("cfpipe doctor\n");
   for (const check of result.checks) {
     const icon = check.ok ? "✓" : "✗";
@@ -99,7 +261,8 @@ async function cmdDoctor(): Promise<void> {
 }
 
 async function cmdList(): Promise<void> {
-  const tunnels = listTunnels();
+  const eff = resolveEffectiveConfig({}, getFlag(args, "--config"));
+  const tunnels = listTunnels(undefined, eff.cloudflaredBin || "cloudflared");
   const state = readState();
   if (tunnels.length === 0) {
     console.log("No cfpipe tunnels found.");
@@ -121,68 +284,73 @@ async function cmdRemove(rest: string[]): Promise<void> {
     console.error("Usage: cfpipe rm <prefix>");
     process.exit(1);
   }
-  const { tunnelName } = deleteTunnel(prefix);
+  const eff = resolveEffectiveConfig({}, getFlag(rest, "--config"));
+  const { tunnelName } = deleteTunnel(prefix, undefined, eff.cloudflaredBin || "cloudflared");
   console.log(`Deleted tunnel: ${tunnelName}`);
 }
 
 async function cmdConfig(rest: string[]): Promise<void> {
   const action = rest[0];
   const flags = rest.slice(1);
+  const explicitPath = getFlag(flags, "--config") ?? getFlag(flags, "--out");
+  const isLocal = hasFlag(flags, "--local");
 
-  if (action === "list" || action === "ls") {
-    const profiles = listProfiles();
-    if (profiles.length === 0) {
-      console.log("No saved profiles found in ~/.cfpipe/profiles.");
+  if (!action || action === "show" || action === "get") {
+    const path = getActiveConfigPath(explicitPath);
+    if (!path) {
+      console.log(`No config.yaml found yet. Run "cfpipe init" to create ${getGlobalConfigPath()}.`);
       return;
     }
-    for (const p of profiles) {
-      console.log(p);
-    }
+    const cfg = loadConfig(path);
+    const masked = { ...cfg, token: cfg.token ? maskSecret(cfg.token) : "" };
+    console.log(`# ${path}`);
+    process.stdout.write(serializeConfigYaml(masked));
     return;
   }
 
-  if (action === "show") {
-    const target = flags[0] ?? getFlag(flags, "--profile") ?? getFlag(flags, "--config");
-    if (!target) {
-      console.error("Usage: cfpipe config show <profile-name|config.yaml>");
+  if (action === "set") {
+    const key = flags[0];
+    const value = flags[1];
+    if (!key || value === undefined) {
+      console.error("Usage: cfpipe config set <key> <value> [--local] [--config <path>]");
       process.exit(1);
     }
-    const cfg = loadProfile(target);
-    process.stdout.write(serializeProfileYaml(cfg));
+    const targetPath = explicitPath
+      ? resolve(explicitPath)
+      : isLocal
+        ? getLocalConfigPath()
+        : getGlobalConfigPath();
+    const current = existsSync(targetPath) ? loadConfig(targetPath) : {};
+    const updated = setConfigKey(current, key, value);
+    saveConfig(updated, { path: targetPath });
+    const displayVal = key === "token" ? maskSecret(value) : value;
+    console.log(`Updated ${key} = ${displayVal} in ${targetPath}`);
     return;
   }
 
-  if (action === "set" || action === "save") {
-    const name = getFlag(flags, "--profile") ?? "default";
-    const outPath = getFlag(flags, "--out") ?? getFlag(flags, "--config");
-    const portStr = getFlag(flags, "--port");
-    const cmd = getFlag(flags, "--cmd");
-    const cfg: ProfileConfig = {
-      profile: name,
-      mode: cmd ? "mcp" : "port",
-      prefix: getFlag(flags, "--prefix"),
-      domain: getFlag(flags, "--domain") ?? process.env.CF_DOMAIN ?? DEFAULT_DOMAIN,
-      suffix: getFlag(flags, "--suffix") ?? DEFAULT_SUFFIX,
-      port: portStr ? Number(portStr) : undefined,
-      cmd,
-      basePath: getFlag(flags, "--base-path"),
-      token: getFlag(flags, "--token"),
-      autoAuth: hasFlag(flags, "--auto-auth") ? true : undefined,
-      force: hasFlag(flags, "--force") ? true : undefined,
-      quiet: hasFlag(flags, "--quiet") ? true : undefined,
-    };
-
-    const writtenPath = saveProfile(name, cfg, { outPath });
-    console.log(`Saved profile "${name}" to ${writtenPath}\n`);
-    process.stdout.write(serializeProfileYaml(cfg));
+  if (action === "unset" || action === "rm") {
+    const key = flags[0];
+    if (!key) {
+      console.error("Usage: cfpipe config unset <key> [--local] [--config <path>]");
+      process.exit(1);
+    }
+    const targetPath = explicitPath
+      ? resolve(explicitPath)
+      : isLocal
+        ? getLocalConfigPath()
+        : getGlobalConfigPath();
+    const current = existsSync(targetPath) ? loadConfig(targetPath) : {};
+    const updated = unsetConfigKey(current, key);
+    saveConfig(updated, { path: targetPath });
+    console.log(`Cleared ${key} in ${targetPath}`);
     return;
   }
 
-  console.error("Usage: cfpipe config <set|list|show> [options]");
+  console.error("Usage: cfpipe config <show|set|unset> [key] [value]");
   process.exit(1);
 }
 
-interface CfpipeConfigFile {
+interface CfpipeJsonConfigFile {
   domain?: string;
   suffix?: string;
   services: Array<{
@@ -206,7 +374,7 @@ async function cmdUp(rest: string[]): Promise<void> {
       `Config file not found: ${configPath}\nCreate a cfpipe.json with a "services" array first.`
     );
   }
-  const parsed = JSON.parse(readFileSync(configPath, "utf8")) as CfpipeConfigFile;
+  const parsed = JSON.parse(readFileSync(configPath, "utf8")) as CfpipeJsonConfigFile;
   if (!Array.isArray(parsed.services) || parsed.services.length === 0) {
     throw new Error(`No "services" entries found in ${configPath}`);
   }
@@ -218,11 +386,11 @@ async function cmdUp(rest: string[]): Promise<void> {
       port: svc.port,
       cmd: svc.cmd,
       domain: svc.domain ?? parsed.domain,
-      suffix: svc.suffix ?? parsed.suffix ?? DEFAULT_SUFFIX,
+      suffix: svc.suffix ?? parsed.suffix,
       basePath: svc.basePath,
       token: svc.token,
       autoAuth: svc.autoAuth,
-      force: svc.force,
+      overwriteDns: svc.force,
       quiet: svc.quiet ?? true,
     });
     handles.push(h);
@@ -310,31 +478,37 @@ async function cmdService(rest: string[]): Promise<void> {
 }
 
 async function cmdExpose(): Promise<void> {
-  const profileArg = getFlag(args, "--profile") ?? getFlag(args, "--config");
-  const loaded: ProfileConfig = profileArg ? loadProfile(profileArg) : {};
-
+  const configPath = getFlag(args, "--config");
   const positionalPort = args.find((a) => /^\d+$/.test(a));
   const portFlag = getFlag(args, "--port") ?? positionalPort;
-  const cmd = getFlag(args, "--cmd") ?? loaded.cmd;
-  const port = portFlag !== undefined ? Number(portFlag) : loaded.port;
+  const cmd = getFlag(args, "--cmd");
+  const port = portFlag !== undefined ? Number(portFlag) : undefined;
 
   if (port !== undefined && (!Number.isFinite(port) || port <= 0 || port > 65535)) {
     throw new Error(`Invalid port: ${portFlag}`);
   }
 
   const defaultPrefix = `${hostname().split(".")[0]}-${port ?? "mcp"}`;
+  const protocolRaw = getFlag(args, "--protocol");
+  const protocol =
+    protocolRaw === "auto" || protocolRaw === "http2" || protocolRaw === "quic"
+      ? protocolRaw
+      : undefined;
+
   const opts: ExposeOptions = {
-    prefix: getFlag(args, "--prefix") ?? loaded.prefix ?? defaultPrefix,
+    prefix: getFlag(args, "--prefix") ?? defaultPrefix,
     port,
     cmd,
-    domain: getFlag(args, "--domain") ?? loaded.domain ?? process.env.CF_DOMAIN ?? DEFAULT_DOMAIN,
-    suffix: getFlag(args, "--suffix") ?? loaded.suffix ?? DEFAULT_SUFFIX,
-    basePath: getFlag(args, "--base-path") ?? loaded.basePath,
-    token: getFlag(args, "--token") ?? loaded.token,
-    autoAuth: hasFlag(args, "--auto-auth") || Boolean(loaded.autoAuth),
+    domain: getFlag(args, "--domain"),
+    suffix: getFlag(args, "--suffix"),
+    basePath: getFlag(args, "--base-path"),
+    token: getFlag(args, "--token"),
+    autoAuth: hasFlag(args, "--auto-auth") ? true : undefined,
+    configPath,
+    protocol,
     autoRestart: !hasFlag(args, "--no-restart"),
-    force: hasFlag(args, "--force") || Boolean(loaded.force),
-    quiet: hasFlag(args, "--quiet") || Boolean(loaded.quiet),
+    overwriteDns: hasFlag(args, "--force") ? true : undefined,
+    quiet: hasFlag(args, "--quiet"),
   };
 
   const handle = await startTunnel(opts);
@@ -371,6 +545,8 @@ async function main(): Promise<void> {
   }
 
   switch (subcommand) {
+    case "init":
+      return cmdInit(args.slice(1));
     case "doctor":
       return cmdDoctor();
     case "ls":
@@ -386,7 +562,12 @@ async function main(): Promise<void> {
     case "service":
       return cmdService(args.slice(1));
     default:
-      return cmdExpose();
+      if (/^\d+$/.test(subcommand) || subcommand.startsWith("-")) {
+        return cmdExpose();
+      }
+      console.error(`Unknown command: "${subcommand}"\n`);
+      printHelp();
+      process.exit(1);
   }
 }
 

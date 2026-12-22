@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { DEFAULT_RETRIES } from "./config.js";
 import {
   assertCloudflaredAuth,
   assertCloudflaredInstalled,
@@ -37,7 +38,11 @@ export interface PickPrefixOptions {
   suffix?: string;
   tunnelPrefix?: string;
   force?: boolean;
+  /** Maximum collision retry attempts (from config.yaml retries.collision) */
+  collisionRetries?: number;
+  /** Optional custom retry stages (overrides collisionRetries when provided) */
   stages?: RetryStage[];
+  cloudflaredBin?: string;
   onWarn?: (message: string) => void;
   checker?: TunnelChecker;
   rng?: () => number;
@@ -52,15 +57,21 @@ export interface ListedTunnel {
   createdAt?: string;
 }
 
-export const DEFAULT_DOMAIN = "faaris.tech";
+export const DEFAULT_DOMAIN = "";
 export const DEFAULT_SUFFIX = "";
 export const DEFAULT_TUNNEL_PREFIX = "cfpipe-";
 
-export const DEFAULT_RETRY_STAGES: RetryStage[] = [
-  { digits: 1, tries: 3 },
-  { digits: 2, tries: 5 },
-  { digits: 3, tries: 10 },
-];
+export function buildRetryStages(maxRetries = DEFAULT_RETRIES.collision): RetryStage[] {
+  if (maxRetries <= 0) return [];
+  const d1 = Math.min(maxRetries, 3);
+  const d2 = Math.min(Math.max(0, maxRetries - d1), 5);
+  const d3 = Math.max(0, maxRetries - d1 - d2);
+  const stages: RetryStage[] = [];
+  if (d1 > 0) stages.push({ digits: 1, tries: d1 });
+  if (d2 > 0) stages.push({ digits: 2, tries: d2 });
+  if (d3 > 0) stages.push({ digits: 3, tries: d3 });
+  return stages;
+}
 
 export function getCloudflaredDir(): string {
   return join(homedir(), ".cloudflared");
@@ -87,18 +98,18 @@ export function sanitizePrefix(raw: string): string {
 export function buildHostname(
   prefix: string,
   domain: string,
-  suffix: string
+  suffix = ""
 ): string {
   return `${prefix}${suffix}.${domain}`;
 }
 
-function queryTunnelByName(tunnelName: string): {
+function queryTunnelByName(tunnelName: string, bin = "cloudflared"): {
   id: string;
   name: string;
   connections: number;
 } | null {
   const raw = execFileSync(
-    "cloudflared",
+    bin || "cloudflared",
     ["tunnel", "list", "--output", "json", "--name", tunnelName],
     {
       encoding: "utf8",
@@ -121,14 +132,15 @@ function queryTunnelByName(tunnelName: string): {
 
 export function checkTunnel(
   candidate: string,
-  tunnelPrefix = DEFAULT_TUNNEL_PREFIX
+  tunnelPrefix = DEFAULT_TUNNEL_PREFIX,
+  bin = "cloudflared"
 ): TunnelCheckResult {
-  assertCloudflaredInstalled();
+  assertCloudflaredInstalled(bin);
   assertCloudflaredAuth();
 
   const tunnelName = `${tunnelPrefix}${candidate}`;
   try {
-    const found = queryTunnelByName(tunnelName);
+    const found = queryTunnelByName(tunnelName, bin);
     if (!found) {
       return {
         status: "free",
@@ -176,12 +188,26 @@ export function pickAvailablePrefix(
   rawPrefix: string,
   options: PickPrefixOptions = {}
 ): ResolvedPrefix {
-  const domain = options.domain ?? process.env.CF_DOMAIN ?? DEFAULT_DOMAIN;
+  const domain = (
+    options.domain ??
+    process.env.CFPIPE_DOMAIN ??
+    process.env.CF_DOMAIN ??
+    DEFAULT_DOMAIN
+  ).trim();
+
+  if (!domain) {
+    throw new Error(
+      `No domain configured.\n\nRun "cfpipe init" to set a default domain, set "domain" in ~/.cfpipe/config.yaml, or pass --domain <your-domain>.`
+    );
+  }
+
   const suffix = options.suffix ?? DEFAULT_SUFFIX;
   const tunnelPrefix = options.tunnelPrefix ?? DEFAULT_TUNNEL_PREFIX;
-  const stages = options.stages ?? DEFAULT_RETRY_STAGES;
+  const stages = options.stages ?? buildRetryStages(options.collisionRetries ?? DEFAULT_RETRIES.collision);
   const warn = options.onWarn ?? ((msg: string) => console.warn(msg));
-  const checker = options.checker ?? checkTunnel;
+  const checker =
+    options.checker ??
+    ((cand, tp) => checkTunnel(cand, tp, options.cloudflaredBin || "cloudflared"));
   const rng = options.rng ?? Math.random;
   const basePrefix = sanitizePrefix(rawPrefix);
 
@@ -199,7 +225,7 @@ export function pickAvailablePrefix(
   warn(
     `[cfpipe] "${buildHostname(basePrefix, domain, suffix)}" is already in use by another device.\n` +
       `  Tunnel: ${first.tunnelName} (ID: ${first.id ?? "unknown"})\n` +
-      `  Trying random suffixes (1-digit x3, 2-digit x5, 3-digit x10)...`
+      `  Trying up to ${stages.reduce((s, st) => s + st.tries, 0)} random suffix retries...`
   );
 
   const used = new Set<string>();
@@ -231,7 +257,7 @@ export function pickAvailablePrefix(
   }
 
   throw new Error(
-    `Failed to allocate a free prefix for "${basePrefix}" after all retry stages.`
+    `Failed to allocate a free prefix for "${basePrefix}" after configured collision retries.`
   );
 }
 
@@ -239,7 +265,8 @@ export function writeTunnelConfig(
   tunnelName: string,
   tunnelId: string,
   hostname: string,
-  targetPort: number
+  targetPort: number,
+  localHost = "127.0.0.1"
 ): string {
   const cfgPath = getCfpipeConfigPath(tunnelName);
   mkdirSync(join(homedir(), ".cfpipe", "configs"), { recursive: true });
@@ -249,7 +276,7 @@ export function writeTunnelConfig(
     `credentials-file: ${credsPath}`,
     "ingress:",
     `  - hostname: ${hostname}`,
-    `    service: http://127.0.0.1:${targetPort}`,
+    `    service: http://${localHost}:${targetPort}`,
     "  - service: http_status:404",
     "",
   ].join("\n");
@@ -259,23 +286,25 @@ export function writeTunnelConfig(
 
 export function ensureTunnelAndDns(
   resolved: ResolvedPrefix,
-  force = false
+  force = false,
+  bin = "cloudflared"
 ): string {
-  assertCloudflaredInstalled();
+  const cfBin = bin || "cloudflared";
+  assertCloudflaredInstalled(cfBin);
   assertCloudflaredAuth();
 
   let tunnelId = resolved.id;
 
   if (resolved.status === "free") {
-    execFileSync("cloudflared", ["tunnel", "create", resolved.tunnelName], {
+    execFileSync(cfBin, ["tunnel", "create", resolved.tunnelName], {
       stdio: "inherit",
     });
-    const created = queryTunnelByName(resolved.tunnelName);
+    const created = queryTunnelByName(resolved.tunnelName, cfBin);
     tunnelId = created?.id ?? null;
   }
 
   if (!tunnelId) {
-    const found = queryTunnelByName(resolved.tunnelName);
+    const found = queryTunnelByName(resolved.tunnelName, cfBin);
     tunnelId = found?.id ?? null;
   }
 
@@ -290,7 +319,7 @@ export function ensureTunnelAndDns(
   dnsArgs.push(tunnelId, resolved.hostname);
 
   try {
-    execFileSync("cloudflared", dnsArgs, { stdio: "inherit" });
+    execFileSync(cfBin, dnsArgs, { stdio: "inherit" });
   } catch (err) {
     if (resolved.status === "mine" && !force) {
       return tunnelId;
@@ -302,12 +331,14 @@ export function ensureTunnelAndDns(
 }
 
 export function listTunnels(
-  tunnelPrefix = DEFAULT_TUNNEL_PREFIX
+  tunnelPrefix = DEFAULT_TUNNEL_PREFIX,
+  bin = "cloudflared"
 ): ListedTunnel[] {
-  assertCloudflaredInstalled();
+  const cfBin = bin || "cloudflared";
+  assertCloudflaredInstalled(cfBin);
   assertCloudflaredAuth();
 
-  const raw = execFileSync("cloudflared", ["tunnel", "list", "--output", "json"], {
+  const raw = execFileSync(cfBin, ["tunnel", "list", "--output", "json"], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -334,14 +365,16 @@ export function listTunnels(
 
 export function deleteTunnel(
   rawPrefix: string,
-  tunnelPrefix = DEFAULT_TUNNEL_PREFIX
+  tunnelPrefix = DEFAULT_TUNNEL_PREFIX,
+  bin = "cloudflared"
 ): { tunnelName: string } {
-  assertCloudflaredInstalled();
+  const cfBin = bin || "cloudflared";
+  assertCloudflaredInstalled(cfBin);
   assertCloudflaredAuth();
 
   const prefix = sanitizePrefix(rawPrefix);
   const tunnelName = `${tunnelPrefix}${prefix}`;
-  execFileSync("cloudflared", ["tunnel", "delete", "-f", tunnelName], {
+  execFileSync(cfBin, ["tunnel", "delete", "-f", tunnelName], {
     stdio: "inherit",
   });
   return { tunnelName };

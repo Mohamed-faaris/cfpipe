@@ -1,13 +1,16 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { homedir, platform } from "node:os";
+import { homedir } from "node:os";
 import { join } from "node:path";
+
+export const CLOUDFLARED_DOWNLOADS_URL =
+  "https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/";
 
 export class CloudflaredNotInstalledError extends Error {
   readonly installHint: string;
   constructor(installHint: string) {
     super(
-      `cloudflared is not installed or not found in PATH.\n\nInstall it first:\n${installHint}`
+      `cloudflared is not installed or not found in PATH.\n\nInstall it from Cloudflare's official page:\n${installHint}`
     );
     this.name = "CloudflaredNotInstalledError";
     this.installHint = installHint;
@@ -25,28 +28,17 @@ export class CloudflaredNotAuthenticatedError extends Error {
   }
 }
 
-export function getInstallHint(osPlatform = platform()): string {
-  if (osPlatform === "darwin") {
-    return "  brew install cloudflared";
-  }
-  if (osPlatform === "win32") {
-    return "  winget install --id Cloudflare.cloudflared";
-  }
-  return [
-    "  # Debian / Ubuntu:",
-    "  curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg | sudo tee /usr/share/keyrings/cloudflare-main.gpg >/dev/null",
-    "  sudo apt-get update && sudo apt-get install -y cloudflared",
-    "  # Or download binary: https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/",
-  ].join("\n");
+export function getInstallHint(): string {
+  return `  ${CLOUDFLARED_DOWNLOADS_URL}`;
 }
 
 export function getCloudflaredCertPath(): string {
   return join(homedir(), ".cloudflared", "cert.pem");
 }
 
-export function getCloudflaredVersion(): string | null {
+export function getCloudflaredVersion(bin = "cloudflared"): string | null {
   try {
-    const out = execFileSync("cloudflared", ["--version"], {
+    const out = execFileSync(bin || "cloudflared", ["--version"], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -56,8 +48,8 @@ export function getCloudflaredVersion(): string | null {
   }
 }
 
-export function assertCloudflaredInstalled(): string {
-  const version = getCloudflaredVersion();
+export function assertCloudflaredInstalled(bin = "cloudflared"): string {
+  const version = getCloudflaredVersion(bin);
   if (!version) {
     throw new CloudflaredNotInstalledError(getInstallHint());
   }
@@ -78,10 +70,9 @@ export interface DoctorCheck {
   detail: string;
 }
 
-export function runDoctor(): { ok: boolean; checks: DoctorCheck[] } {
+export function runDoctor(bin = "cloudflared"): { ok: boolean; checks: DoctorCheck[] } {
   const checks: DoctorCheck[] = [];
 
-  // 1. Node.js
   const nodeMajor = Number(process.versions.node.split(".")[0]);
   checks.push({
     name: "Node.js",
@@ -89,15 +80,13 @@ export function runDoctor(): { ok: boolean; checks: DoctorCheck[] } {
     detail: `v${process.versions.node}${nodeMajor < 18 ? " (requires >= 18)" : ""}`,
   });
 
-  // 2. cloudflared binary
-  const cfVersion = getCloudflaredVersion();
+  const cfVersion = getCloudflaredVersion(bin);
   checks.push({
     name: "cloudflared",
     ok: Boolean(cfVersion),
-    detail: cfVersion ?? `Not found in PATH. Install:\n${getInstallHint()}`,
+    detail: cfVersion ?? `Not found. Install from ${CLOUDFLARED_DOWNLOADS_URL}`,
   });
 
-  // 3. cloudflared cert.pem
   const certPath = getCloudflaredCertPath();
   const hasCert = existsSync(certPath);
   checks.push({
@@ -108,7 +97,6 @@ export function runDoctor(): { ok: boolean; checks: DoctorCheck[] } {
       : `Missing ${certPath} — run "cloudflared tunnel login"`,
   });
 
-  // 4. npx availability (needed for --cmd / supergateway)
   let npxVersion: string | null = null;
   try {
     npxVersion = execFileSync("npx", ["--version"], {
