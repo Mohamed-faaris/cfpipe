@@ -3,8 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cfpipe — Ship Local Ports & MCP Servers on Cloudflare</title>
+  <title>cfpipe — Quick Local HTTPS Tunnels &amp; Path-Based Routing on Your Own Domain</title>
+  <meta name="description" content="Expose local ports, frontend dev servers, and stdio MCP tools on your own domain in one command. Flat config.yaml, path-based routing, collision protection, and zero manual config drift." />
+  <meta name="theme-color" content="#0a0a0a" />
+  <link rel="canonical" href="https://mohamed-faaris.github.io/cfpipe/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="cfpipe" />
+  <meta property="og:url" content="https://mohamed-faaris.github.io/cfpipe/" />
+  <meta property="og:title" content="cfpipe — Quick Local HTTPS Tunnels &amp; Path-Based Routing" />
+  <meta property="og:description" content="Test and share local servers on your own domain in one command. Includes flat config.yaml, path-based routing, collision retries, and optional Bearer auth." />
+  <meta property="og:image" content="https://mohamed-faaris.github.io/cfpipe/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="cfpipe — Test and share localhost in one command" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="cfpipe — Quick Local HTTPS Tunnels &amp; Path-Based Routing" />
+  <meta name="twitter:description" content="Test and share local servers on your own domain in one command. Flat config.yaml, path-based routing, and automatic collision retries." />
+  <meta name="twitter:image" content="https://mohamed-faaris.github.io/cfpipe/og-image.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%2264%22%20y2%3D%2264%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20stop-color%3D%22%23FB923C%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23EA580C%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22/%3E%3Crect%20x%3D%2217%22%20y%3D%2216%22%20width%3D%227%22%20height%3D%2232%22%20rx%3D%223.5%22%20fill%3D%22%23090C12%22/%3E%3Cpath%20d%3D%22M32%2019L47%2032L32%2045%22%20stroke%3D%22%23090C12%22%20stroke-width%3D%227.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" sizes="180x180" href="https://mohamed-faaris.github.io/cfpipe/apple-touch-icon.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "cfpipe",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Linux, macOS, Windows",
+    "softwareVersion": "0.3.1",
+    "description": "Developer tool for quick local testing, path-based routing, and stable HTTPS tunnels on your own domain.",
+    "url": "https://mohamed-faaris.github.io/cfpipe/",
+    "codeRepository": "https://github.com/Mohamed-faaris/cfpipe",
+    "license": "https://opensource.org/licenses/MIT",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -39,7 +75,7 @@
       border-right: 1px dashed rgba(255, 255, 255, 0.09);
     }
 
-    /* Corner registration squares like Cloudflare's architectural grid */
+    /* Corner registration squares */
     .arch-box {
       position: relative;
       border: 1px solid var(--border);
@@ -110,7 +146,7 @@
       font-weight: 600;
     }
 
-    /* Laravel-style docs code block & tabs */
+    /* Docs */
     .doc-tab-active {
       color: #ffffff !important;
       border-bottom: 2px solid #ffffff !important;
@@ -137,6 +173,7 @@
   </style>
 </head>
 <body class="min-h-screen selection:bg-[#ff5d1f]/30 selection:text-white">
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-[#ff5d1f] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:outline-none">Skip to main content</a>
   <div class="top-glow w-full"></div>
 
   <!-- Toast -->
@@ -148,8 +185,8 @@
   <header class="sticky top-0 z-40 border-b border-[#1c1c1c] bg-[#0a0a0a]/90 backdrop-blur-md">
     <div class="mx-auto flex max-w-[1280px] items-center justify-between px-4 py-3 sm:px-6">
       <div class="flex items-center gap-6">
-        <button id="brand-home-btn" type="button" class="flex items-center gap-2.5 text-left">
-          <svg class="h-7 w-7 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+        <a id="brand-home-btn" href="#overview" class="flex items-center gap-2.5 text-left">
+          <svg class="h-7 w-7 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
             <defs>
               <linearGradient id="nav-g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
                 <stop stop-color="#FB923C"/>
@@ -161,13 +198,13 @@
             <path d="M32 19L47 32L32 45" stroke="#090C12" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           <span class="font-mono text-sm font-semibold tracking-tight text-white">cfpipe</span>
-          <span class="hidden border border-[#262626] bg-[#141414] px-1.5 py-0.5 font-mono text-[10px] text-[#9a9a9a] sm:inline-block">v0.2.1</span>
-        </button>
+          <span class="hidden border border-[#262626] bg-[#141414] px-1.5 py-0.5 font-mono text-[10px] text-[#9a9a9a] sm:inline-block">v0.3.1</span>
+        </a>
 
-        <nav class="flex items-center gap-1 text-xs font-medium sm:gap-2">
-          <button type="button" data-view="overview" class="view-nav-btn rounded-md px-2.5 py-1.5 text-white transition hover:bg-white/5">Overview</button>
-          <button type="button" data-view="docs" class="view-nav-btn rounded-md px-2.5 py-1.5 text-[#8a8a8a] transition hover:bg-white/5 hover:text-white">Docs</button>
-          <button type="button" data-view="playground" class="view-nav-btn rounded-md px-2.5 py-1.5 text-[#8a8a8a] transition hover:bg-white/5 hover:text-white">Playground</button>
+        <nav aria-label="Primary navigation" class="flex items-center gap-1 text-xs font-medium sm:gap-2">
+          <a href="#overview" data-view="overview" class="view-nav-btn rounded-md px-2.5 py-1.5 text-white transition hover:bg-white/5">Overview</a>
+          <a href="#docs" data-view="docs" class="view-nav-btn rounded-md px-2.5 py-1.5 text-[#8a8a8a] transition hover:bg-white/5 hover:text-white">Docs</a>
+          <a href="#playground" data-view="playground" class="view-nav-btn rounded-md px-2.5 py-1.5 text-[#8a8a8a] transition hover:bg-white/5 hover:text-white">Playground</a>
         </nav>
       </div>
 
@@ -182,8 +219,9 @@
   </header>
 
   <!-- ========================================================= -->
-  <!-- VIEW 1: OVERVIEW (Cloudflare Architectural Dark Aesthetic) -->
+  <!-- VIEW 1: OVERVIEW -->
   <!-- ========================================================= -->
+  <main id="main-content">
   <div id="view-overview" class="view-panel">
     <div class="rail-frame px-4 py-10 sm:px-8 sm:py-14">
 
@@ -209,14 +247,14 @@
                 <span class="rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-400">URL</span>
                 <span class="font-medium text-neutral-200">Random temporary links</span>
               </div>
-              <p class="mt-1 font-mono text-[11px] text-[#737373]">URL resets on every restart — re-paste webhooks again</p>
+              <p class="mt-1 font-mono text-[11px] text-[#737373]">Every restart generates a new link, breaking saved webhooks and callbacks.</p>
             </div>
             <div class="ml-4 border border-[#262626] bg-[#121212]/95 px-3.5 py-2.5 text-xs">
               <div class="flex items-center gap-2">
                 <span class="rounded bg-rose-500/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-rose-400">CFG</span>
                 <span class="font-medium text-neutral-200">Manual YAML &amp; DNS wiring</span>
               </div>
-              <p class="mt-1 font-mono text-[11px] text-[#737373]">Too many steps just for quick access to localhost:3000</p>
+              <p class="mt-1 font-mono text-[11px] text-[#737373]">Hand-editing ingress files and DNS records just to test a local port.</p>
             </div>
           </div>
         </div>
@@ -241,19 +279,19 @@
               <span><span class="text-[#ff5d1f]">$</span> npm i -g cfpipe-cli</span>
               <i data-lucide="copy" class="h-3.5 w-3.5 text-[#8a8a8a]"></i>
             </button>
-            <button id="hero-open-docs" type="button" class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/40 bg-white px-4 py-2.5 text-xs font-semibold text-[#0a0a0a] transition hover:bg-white/90 sm:w-auto">
+            <a id="hero-open-docs" href="#docs" class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/40 bg-white px-4 py-2.5 text-xs font-semibold text-[#0a0a0a] transition hover:bg-white/90 sm:w-auto">
               <span>Read Docs</span>
               <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
-            </button>
+            </a>
           </div>
         </div>
       </section>
 
       <!-- Section 2: Segmented Pill Switcher (Packages) -->
-      <section class="mt-20">
+      <section id="packages" class="mt-20">
         <div class="text-center">
           <h2 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Single core, three entry points</h2>
-          <p class="mt-2 text-sm text-[#8a8a8a]">(Zero hardcoded domains, suffixes, or tokens. One core engine powers the CLI, SDK, and Vite plugin.)</p>
+          <p class="mt-2 text-sm text-[#8a8a8a]">One shared engine powers the CLI, TypeScript SDK, and Vite plugin—with zero hardcoded domains, suffixes, or tokens.</p>
 
           <!-- Pill Bar -->
           <div class="mt-7 inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-[#242424] bg-[#111111] p-1">
@@ -306,9 +344,9 @@
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <h3 class="text-xl font-semibold text-white">Zero-Flag Default</h3>
-                  <p class="mt-0.5 text-xs text-[#8a8a8a]">No suffix, no token, no config file required</p>
+                  <p class="mt-0.5 text-xs text-[#8a8a8a]">Works out of the box with no suffix, token, or config file required.</p>
                 </div>
-                <button type="button" data-jump-view="playground" class="rounded-full border border-[#2a2a2a] bg-[#141414] px-3 py-1 text-xs text-[#cfcfcf] transition hover:border-[#444] hover:text-white">Try it</button>
+                <a href="#playground" data-jump-view="playground" class="rounded-full border border-[#2a2a2a] bg-[#141414] px-3 py-1 text-xs text-[#cfcfcf] transition hover:border-[#444] hover:text-white">Try it</a>
               </div>
               <div class="mt-5 grid grid-cols-2 gap-3 border border-[#1f1f1f] bg-[#0a0a0a] p-4">
                 <div class="border border-[#1d1d1d] bg-[#101010] p-3">
@@ -335,9 +373,9 @@
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <h3 class="text-xl font-semibold text-[#ff5d1f]">Flat config.yaml &amp; Init</h3>
-                  <p class="mt-0.5 text-xs text-[#ff5d1f]/80">Auto-detected setup, retries, default domain &amp; constant token</p>
+                  <p class="mt-0.5 text-xs text-[#ff5d1f]/80">Save your domain, path routes, retry counts, and optional constant token once.</p>
                 </div>
-                <button type="button" data-jump-view="docs" class="rounded-full border border-[#2a2a2a] bg-[#141414] px-3 py-1 text-xs text-[#cfcfcf] transition hover:border-[#444] hover:text-white">See docs</button>
+                <a href="#docs" data-jump-view="docs" class="rounded-full border border-[#2a2a2a] bg-[#141414] px-3 py-1 text-xs text-[#cfcfcf] transition hover:border-[#444] hover:text-white">See docs</a>
               </div>
               <div class="mt-5 space-y-3 border border-[#ff5d1f]/35 bg-[#ff5d1f]/[0.06] p-4">
                 <div class="border border-[#ff5d1f]/25 bg-[#1c100a]/80 p-3">
@@ -354,48 +392,48 @@
         </div>
       </section>
 
-      <!-- Section 3: Architecture Callouts + 3-Col Feature Grid (Inspired by Region: Earth) -->
-      <section class="mt-20">
+      <!-- Section 3: Architecture Callouts + 3-Col Feature Grid -->
+      <section id="features" class="mt-20">
         <div class="text-center">
           <h2 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Built for quick testing &amp; sharing</h2>
-          <p class="mt-2 text-sm text-[#8a8a8a]">A developer tool for fast local access, webhook testing, and one-step config — not a production deployment layer.</p>
+          <p class="mt-2 text-sm text-[#8a8a8a]">Designed for fast local previews, webhook debugging, and clean team sharing—without the overhead of a production deployment stack.</p>
         </div>
 
         <div class="mt-8 grid gap-4 md:grid-cols-2">
           <div class="bracket-box p-5">
             <div class="font-mono text-xs font-semibold text-[#ff5d1f]">Zero Config Collisions</div>
-            <p class="mt-1.5 text-xs leading-relaxed text-[#cfcfcf]">Writes an isolated <code class="font-mono text-white">~/.cfpipe/configs/&lt;tunnel&gt;.yml</code> per tunnel and passes <code class="font-mono text-white">--config</code> explicitly—never clobbering existing <code class="font-mono text-white">~/.cloudflared/config.yml</code> setups.</p>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#cfcfcf]">Every tunnel writes its own isolated file under <code class="font-mono text-white">~/.cfpipe/configs/</code> and passes <code class="font-mono text-white">--config</code> explicitly, leaving your existing <code class="font-mono text-white">~/.cloudflared/config.yml</code> untouched.</p>
           </div>
           <div class="bracket-box p-5">
             <div class="font-mono text-xs font-semibold text-[#ff5d1f]">1-Digit → 2-Digit → 3-Digit Guard</div>
-            <p class="mt-1.5 text-xs leading-relaxed text-[#cfcfcf]">If another device already owns a prefix, <code class="font-mono text-white">cfpipe</code> detects missing local credentials and retries 1-digit (3×), 2-digit (5×), then 3-digit (10×) suffixes with zero duplicates.</p>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#cfcfcf]">When another machine already owns a subdomain, <code class="font-mono text-white">cfpipe</code> detects missing local credentials and automatically retries unique numeric suffixes without hijacking active routes.</p>
           </div>
         </div>
 
         <div class="arch-box arch-corners-b mt-6 grid divide-y divide-[#222] bg-[#0c0c0c] md:grid-cols-3 md:divide-x md:divide-y-0">
           <div class="p-6">
             <i data-lucide="globe" class="h-4 w-4 text-[#a3a3a3]"></i>
-            <h3 class="mt-3 text-sm font-semibold text-white">Any local port or Vite app</h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Expose Express, FastAPI, Rust, or drop <code class="font-mono text-neutral-300">cfpipePlugin()</code> into <code class="font-mono text-neutral-300">vite.config.ts</code> for automatic HTTPS on <code class="font-mono text-neutral-300">npm run dev</code>.</p>
+            <h3 class="mt-3 text-sm font-semibold text-white">Path-based routing on one URL</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Route <code class="font-mono text-neutral-300">/api/*</code> to port 8000 and <code class="font-mono text-neutral-300">/*</code> to port 5173 under a single subdomain so cookies, CORS, and OAuth callbacks stay same-origin.</p>
           </div>
           <div class="p-6">
             <i data-lucide="radio" class="h-4 w-4 text-[#a3a3a3]"></i>
-            <h3 class="mt-3 text-sm font-semibold text-white">Stdio MCP to Streamable HTTP</h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Pass <code class="font-mono text-neutral-300">--cmd</code> to wrap any stdio MCP server via <code class="font-mono text-neutral-300">supergateway</code> and print ready-to-paste client JSON.</p>
+            <h3 class="mt-3 text-sm font-semibold text-white">Local ports, Vite &amp; stdio MCP</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Expose any local HTTP port, hook into <code class="font-mono text-neutral-300">vite.config.ts</code> automatically, or pass <code class="font-mono text-neutral-300">--cmd</code> to bridge a stdio MCP server to Streamable HTTP.</p>
           </div>
           <div class="p-6">
             <i data-lucide="shield-check" class="h-4 w-4 text-[#a3a3a3]"></i>
-            <h3 class="mt-3 text-sm font-semibold text-white">Explicit preflight &amp; services</h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Fail-fast <code class="font-mono text-neutral-300">cfpipe doctor</code> diagnostics plus <code class="font-mono text-neutral-300">cfpipe service install</code> for Linux systemd &amp; macOS launchd.</p>
+            <h3 class="mt-3 text-sm font-semibold text-white">Diagnostics, services &amp; updates</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Catch setup issues early with <code class="font-mono text-neutral-300">cfpipe doctor</code>, register background services on Linux or macOS, and get quiet update notices when new versions ship.</p>
           </div>
         </div>
       </section>
 
       <!-- Section 4: One-Time Setup & Preflight -->
-      <section class="mt-20">
+      <section id="setup" class="mt-20">
         <div class="mb-6">
           <h2 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">One-Time Setup &amp; Preflight</h2>
-          <p class="mt-1 text-sm text-[#8a8a8a]">Install <code class="font-mono text-neutral-300">cloudflared</code> from Cloudflare's official guide, then authenticate once right here.</p>
+          <p class="mt-1 text-sm text-[#8a8a8a]">Install <code class="font-mono text-neutral-300">cloudflared</code> once per machine, authorize your domain, and verify your environment.</p>
         </div>
 
         <div class="arch-box arch-corners-b grid divide-y divide-[#222] bg-[#0c0c0c] md:grid-cols-3 md:divide-x md:divide-y-0">
@@ -415,7 +453,7 @@
             <div>
               <div class="font-mono text-xs text-[#ff5d1f]">02 / LOGIN</div>
               <h3 class="mt-2 text-sm font-semibold text-white">Authorize Domain Once</h3>
-              <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Saves <code class="font-mono text-neutral-300">~/.cloudflared/cert.pem</code> locally so you never need the dashboard again.</p>
+              <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Stores <code class="font-mono text-neutral-300">~/.cloudflared/cert.pem</code> locally so tunnels and DNS records can be created from your terminal.</p>
             </div>
             <div class="mt-4 flex items-center justify-between border border-[#222] bg-[#080808] px-3 py-2 font-mono text-xs">
               <code id="setup-login-cmd" class="text-[#ededed]">cloudflared tunnel login</code>
@@ -427,7 +465,7 @@
             <div>
               <div class="font-mono text-xs text-[#ff5d1f]">03 / VERIFY</div>
               <h3 class="mt-2 text-sm font-semibold text-white">Run Preflight Doctor</h3>
-              <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Verifies Node 18+, <code class="font-mono text-neutral-300">cloudflared</code>, and <code class="font-mono text-neutral-300">cert.pem</code> in one command.</p>
+              <p class="mt-1.5 text-xs leading-relaxed text-[#8a8a8a]">Checks Node.js 18+, <code class="font-mono text-neutral-300">cloudflared</code>, and your local certificate before you start a tunnel.</p>
             </div>
             <div class="mt-4 flex items-center justify-between border border-[#222] bg-[#080808] px-3 py-2 font-mono text-xs">
               <code id="setup-doctor-cmd" class="text-emerald-400">cfpipe doctor</code>
@@ -440,14 +478,15 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- VIEW 2: DOCS (Laravel 13.x 3-Column Documentation Layout) -->
+  <!-- VIEW 2: DOCS (3-Column Documentation Layout) -->
   <!-- ========================================================= -->
   <div id="view-docs" class="view-panel hidden">
     <div class="mx-auto grid max-w-[1280px] lg:grid-cols-12">
       <!-- Left Sidebar -->
       <aside class="border-b border-[#1c1c1c] p-4 sm:px-6 lg:col-span-3 lg:min-h-[calc(100vh-57px)] lg:border-b-0 lg:border-r lg:py-8">
         <div class="relative">
-          <i data-lucide="search" class="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#666]"></i>
+          <label for="docs-search" class="sr-only">Search documentation</label>
+          <i data-lucide="search" aria-hidden="true" class="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#666]"></i>
           <input id="docs-search" type="text" placeholder="Search docs..." class="w-full rounded-md border border-[#242424] bg-[#111] py-2 pl-8 pr-12 text-xs text-white placeholder-[#666] focus:border-[#ff5d1f] focus:outline-none" />
           <span class="pointer-events-none absolute right-2.5 top-2 rounded border border-[#2a2a2a] px-1.5 py-0.5 font-mono text-[10px] text-[#666]">Ctrl K</span>
         </div>
@@ -479,9 +518,9 @@
       </aside>
 
       <!-- Center Content -->
-      <main id="docs-content" class="px-5 py-8 sm:px-10 lg:col-span-7">
+      <article id="docs-content" class="px-5 py-8 sm:px-10 lg:col-span-7">
         <!-- Populated dynamically by JS -->
-      </main>
+      </article>
 
       <!-- Right TOC Sidebar -->
       <aside class="hidden p-8 lg:col-span-2 lg:block">
@@ -506,7 +545,7 @@
         <div>
           <div class="font-mono text-xs uppercase tracking-wider text-[#ff5d1f]">Interactive Workbench</div>
           <h2 class="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">Command, Config &amp; Collision Playground</h2>
-          <p class="mt-1 text-sm text-[#8a8a8a]">No profiles, no hardcoded defaults. Tune your flat <code class="font-mono text-neutral-300">config.yaml</code> (domain, suffix, retries, constant token) and test collision &amp; auth behavior.</p>
+          <p class="mt-1 text-sm text-[#8a8a8a]">Build CLI commands, generate a flat <code class="font-mono text-neutral-300">config.yaml</code>, and preview collision retries or Bearer auth responses live.</p>
         </div>
       </div>
 
@@ -514,7 +553,7 @@
         <!-- Controls -->
         <div class="space-y-4 border-b border-[#222] p-5 sm:p-6 lg:col-span-5 lg:border-b-0 lg:border-r">
           <div>
-            <label class="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#737373]">Mode</label>
+            <div class="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#737373]">Mode</div>
             <div class="grid grid-cols-2 gap-1.5">
               <button type="button" data-mode="port" class="mode-btn pill-tab-active rounded border border-[#262626] px-3 py-2 text-xs text-[#a3a3a3] transition">Local Port</button>
               <button type="button" data-mode="mcp" class="mode-btn rounded border border-[#262626] bg-[#111] px-3 py-2 text-xs text-[#a3a3a3] transition hover:text-white">Stdio MCP</button>
@@ -658,6 +697,7 @@
               <h3 class="mt-0.5 text-base font-semibold text-white">Duplicate Collision Guard</h3>
             </div>
             <div class="flex items-center gap-1.5">
+              <label for="sim-scenario" class="sr-only">Collision simulation scenario</label>
               <select id="sim-scenario" class="rounded border border-[#262626] bg-[#111] px-2.5 py-1.5 text-xs text-white focus:border-[#ff5d1f] focus:outline-none">
                 <option value="free">Prefix free</option>
                 <option value="mine">Owned locally</option>
@@ -683,6 +723,7 @@
           <div class="mt-3 flex flex-wrap gap-1.5">
             <button id="sim-send-valid" type="button" class="rounded border border-[#262626] bg-[#141414] px-2.5 py-1 font-mono text-[11px] text-[#d4d4d4] hover:border-[#444] hover:text-white">Valid Token</button>
             <button id="sim-send-missing" type="button" class="rounded border border-[#262626] bg-[#141414] px-2.5 py-1 font-mono text-[11px] text-[#d4d4d4] hover:border-[#444] hover:text-white">No Header</button>
+            <label for="sim-auth-header" class="sr-only">Authorization header value</label>
             <input id="sim-auth-header" type="text" value="Bearer cfpipe-demo-token" class="min-w-0 flex-1 rounded border border-[#262626] bg-[#111] px-2.5 py-1 font-mono text-[11px] text-white focus:border-[#ff5d1f] focus:outline-none" />
             <button id="sim-send-custom" type="button" class="rounded bg-[#ff5d1f] px-3 py-1 text-xs font-semibold text-white hover:bg-[#ff733d]">Send</button>
           </div>
@@ -692,6 +733,8 @@
     </div>
   </div>
 
+  </main>
+
   <!-- Minimal Footer -->
   <footer class="border-t border-[#1c1c1c] bg-[#0a0a0a] py-8">
     <div class="mx-auto flex max-w-[1120px] flex-col items-center justify-between gap-3 px-4 text-xs text-[#666] sm:flex-row sm:px-6">
@@ -700,9 +743,13 @@
         <span>·</span>
         <span>MIT License</span>
         <span>·</span>
-        <span>v0.2.1</span>
+        <span>v0.3.1</span>
       </div>
-      <div class="flex items-center gap-5">
+      <div class="flex flex-wrap items-center justify-center gap-5">
+        <a href="#overview" data-jump-view="overview" class="hover:text-white">Overview</a>
+        <a href="#docs" data-jump-view="docs" class="hover:text-white">Docs</a>
+        <a href="#playground" data-jump-view="playground" class="hover:text-white">Playground</a>
+        <a href="#setup" data-jump-view="overview" class="hover:text-white">Setup</a>
         <a href="https://github.com/Mohamed-faaris/cfpipe" target="_blank" rel="noopener noreferrer" class="hover:text-white">GitHub</a>
         <a href="https://www.npmjs.com/package/cfpipe-cli" target="_blank" rel="noopener noreferrer" class="hover:text-white">cfpipe-cli</a>
         <a href="https://www.npmjs.com/package/cfpipe-sdk" target="_blank" rel="noopener noreferrer" class="hover:text-white">cfpipe-sdk</a>
@@ -718,20 +765,20 @@
         name: "cfpipe-cli",
         badge: "Entry 1 · Binary: cfpipe",
         install: "npm install -g cfpipe-cli",
-        desc: "Thin CLI entry point over the shared cfpipe core. Interactive `cfpipe init` auto-detects cloudflared, login cert, and existing domains into a single flat config.yaml.",
+        desc: "Command-line entry point over the shared cfpipe core. Run `cfpipe init` to auto-detect your setup, route multiple local paths under one subdomain, and get quiet update notices.",
         bullets: [
           "cfpipe init — interactive setup with auto-detected machine defaults",
           "cfpipe <port> --prefix <word> — instant HTTPS at https://<word>.<domain>",
           "cfpipe config set/show/unset — flat config.yaml for domain, suffix, retries & constant token",
-          "cfpipe --cmd \"...\" --prefix <word> — wraps stdio MCP via supergateway"
+          "cfpipe 5173 --prefix app --route /api=8000 — path-based routing under one URL"
         ],
         codeLabel: "CLI Quick Start",
         code: `# Auto-detect cloudflared, cert.pem & domains into ~/.cfpipe/config.yaml
 cfpipe init
 
-# Publish local port 3000 (suffix & token default to none)
-cfpipe 3000 --prefix api
-# -> https://api.example.com
+# Expose a frontend and API on one same-origin URL
+cfpipe 5173 --prefix app --route /api=8000
+# -> https://app.example.com (/api/* -> :8000, /* -> :5173)
 
 # Optional: save a constant Bearer token or custom retries once
 cfpipe config set token my-constant-secret
@@ -791,7 +838,7 @@ export default defineConfig({
       }
     };
 
-    // ---------- DATA: Laravel-style Docs Pages ----------
+    // ---------- DATA: Documentation Pages ----------
     const DOC_PAGES = {
       installation: {
         title: "Installation & Login",
@@ -886,7 +933,14 @@ localHost: 127.0.0.1
 protocol: auto      # auto | http2 | quic
 readyTimeoutMs: 15000
 overwriteDns: false
-cloudflaredBin: ""</code></pre>
+cloudflaredBin: ""
+
+# Optional path-based routing under one URL
+routes:
+  - path: "/api/*"
+    port: 8000
+  - path: "/*"
+    port: 5173</code></pre>
           </div>
 
           <h2 id="sec-precedence" class="mt-10 text-lg font-semibold text-white">Precedence &amp; CLI</h2>
@@ -919,6 +973,7 @@ cfpipe config unset token</code></pre>
           <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
             <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#e5e5e5]"><code id="doc-code-cli-ref">cfpipe init
 cfpipe 3000 --prefix api
+cfpipe 5173 --prefix app --route /api=8000
 cfpipe --cmd "npx -y @modelcontextprotocol/server-filesystem /workspace" --prefix laptop
 cfpipe --config ./cfpipe.yaml
 cfpipe config set domain example.com
@@ -939,6 +994,7 @@ cfpipe doctor</code></pre>
                 <tr><td class="px-3 py-2 text-[#ff8757]">--suffix</td><td class="px-3 py-2">"" (none)</td><td class="px-3 py-2 font-sans">Optional suffix appended to prefix</td></tr>
                 <tr><td class="px-3 py-2 text-[#ff8757]">--token</td><td class="px-3 py-2">none</td><td class="px-3 py-2 font-sans">Constant Bearer token (or set in config.yaml)</td></tr>
                 <tr><td class="px-3 py-2 text-[#ff8757]">--auto-auth</td><td class="px-3 py-2">false</td><td class="px-3 py-2 font-sans">Generate fresh random token when no constant token is set</td></tr>
+                <tr><td class="px-3 py-2 text-[#ff8757]">--route</td><td class="px-3 py-2">none</td><td class="px-3 py-2 font-sans">Repeatable path route under the same URL (e.g. /api=8000)</td></tr>
                 <tr><td class="px-3 py-2 text-[#ff8757]">--config</td><td class="px-3 py-2">~/.cfpipe/config.yaml</td><td class="px-3 py-2 font-sans">Explicit flat config.yaml path</td></tr>
               </tbody>
             </table>
@@ -1018,14 +1074,14 @@ export default defineConfig({
         title: "Bearer Auth & Background Services",
         toc: [
           { id: "sec-auth", label: "Constant or Auto Bearer Token" },
-          { id: "sec-svc", label: "systemd & launchd" }
+          { id: "sec-svc", label: "Background Services" }
         ],
         markdown: `# Bearer Auth & Background Services\n\nAuth defaults to none. Set a constant \`token\` in \`config.yaml\` or pass \`--auto-auth\` for a fresh token per run.`,
         html: `
           <h1 class="text-2xl font-semibold tracking-tight text-white">Bearer Auth &amp; Background Services</h1>
           <h2 id="sec-auth" class="mt-8 text-lg font-semibold text-white">Constant or Auto Bearer Token</h2>
           <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">By default no token is required. Save a constant <code class="font-mono text-white">token</code> in <code class="font-mono text-neutral-200">config.yaml</code> (via <code class="font-mono text-white">cfpipe config set token &lt;secret&gt;</code>) to keep the exact same Bearer header across restarts, or enable <code class="font-mono text-white">--auto-auth</code> for a fresh random token per run. Checked with <code class="font-mono text-neutral-200">crypto.timingSafeEqual</code>.</p>
-          <h2 id="sec-svc" class="mt-10 text-lg font-semibold text-white">systemd &amp; launchd</h2>
+          <h2 id="sec-svc" class="mt-10 text-lg font-semibold text-white">Background Services</h2>
           <p class="mt-2 text-sm leading-relaxed text-[#a3a3a3]">Keep an MCP server or local API online across reboots:</p>
           <div class="mt-4 border border-[#222] bg-[#0e0e0e]">
             <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#e5e5e5]"><code>cfpipe service install --prefix laptop \\
@@ -1283,14 +1339,37 @@ cfpipe service uninstall --prefix laptop</code></pre>
         return;
       }
       const jumpBtn = e.target.closest("[data-jump-view]");
-      if (jumpBtn) setView(jumpBtn.getAttribute("data-jump-view"));
+      if (jumpBtn) {
+        const href = jumpBtn.getAttribute("href");
+        const targetView = jumpBtn.getAttribute("data-jump-view");
+        if (href && href.startsWith("#")) e.preventDefault();
+        setView(targetView);
+        if (href && href === "#setup") {
+          const el = document.getElementById("setup");
+          if (el) el.scrollIntoView({ behavior: "smooth" });
+        }
+      }
     });
 
     document.querySelectorAll(".view-nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => setView(btn.getAttribute("data-view")));
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        const view = btn.getAttribute("data-view");
+        history.replaceState(null, "", `#${view}`);
+        setView(view);
+      });
     });
-    document.getElementById("brand-home-btn").addEventListener("click", () => setView("overview"));
-    document.getElementById("hero-open-docs").addEventListener("click", () => setView("docs"));
+    document.getElementById("brand-home-btn").addEventListener("click", (e) => {
+      e.preventDefault();
+      history.replaceState(null, "", "#overview");
+      const initHash = (window.location.hash || "").replace("#", "");
+    setView(initHash === "docs" || initHash === "playground" ? initHash : "overview");
+    });
+    document.getElementById("hero-open-docs").addEventListener("click", (e) => {
+      e.preventDefault();
+      history.replaceState(null, "", "#docs");
+      setView("docs");
+    });
     document.getElementById("hero-copy-install").addEventListener("click", () => copyText("npm install -g cfpipe-cli"));
 
     document.querySelectorAll(".pkg-pill").forEach((btn) => {
