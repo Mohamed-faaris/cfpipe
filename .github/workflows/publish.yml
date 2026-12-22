@@ -21,7 +21,7 @@ jobs:
           registry-url: "https://registry.npmjs.org"
 
       - run: npm ci --include=dev
-      - run: npm run check
+      - run: npm run clean && npm run check
 
       - run: npm publish --workspaces --access public --provenance
         env:

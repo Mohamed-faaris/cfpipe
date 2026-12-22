@@ -8,6 +8,7 @@ import {
 import {
   resolveEffectiveConfig,
   type RetryConfig,
+  type RouteRule,
   type TransportProtocol,
 } from "./config.js";
 import {
@@ -18,7 +19,9 @@ import { acquireLock, releaseLock } from "./state.js";
 import {
   ensureTunnelAndDns,
   pickAvailablePrefix,
+  resolveRoutes,
   writeTunnelConfig,
+  type NormalizedRoute,
   type PickPrefixOptions,
   type ResolvedPrefix,
 } from "./tunnel.js";
@@ -41,6 +44,8 @@ export interface ExposeOptions extends PickPrefixOptions {
   protocol?: TransportProtocol;
   /** Retry settings (overrides config.yaml retries) */
   retries?: Partial<RetryConfig>;
+  /** Optional path-based routing rules under the same hostname */
+  routes?: RouteRule[];
   /** Overwrite existing DNS record instead of retrying random suffixes */
   overwriteDns?: boolean;
   /** Auto-restart cloudflared / supergateway if they exit unexpectedly (default: true) */
@@ -55,6 +60,7 @@ export interface ExposeHandle {
   port: number;
   tunnelTargetPort: number;
   authToken: string | null;
+  routes: NormalizedRoute[];
   stop: () => Promise<void>;
   children: ChildProcess[];
 }
@@ -87,6 +93,7 @@ export async function startTunnel(
       protocol: options.protocol,
       overwriteDns: options.overwriteDns ?? options.force,
       cloudflaredBin: options.cloudflaredBin,
+      routes: options.routes,
       retries: options.retries ?? (options.collisionRetries !== undefined ? { collision: options.collisionRetries } : undefined),
     },
     options.configPath
@@ -98,14 +105,23 @@ export async function startTunnel(
 
   const warn = options.onWarn ?? ((msg: string) => console.warn(msg));
 
+  const hasRoutes = eff.routes.length > 0;
+  const catchAllRoute = eff.routes.find((r) => r.path === "/" || r.path === "/*");
   const targetPort =
-    options.port ?? (options.cmd ? await findFreePort() : undefined);
+    options.port ??
+    (options.cmd ? await findFreePort() : undefined) ??
+    catchAllRoute?.port ??
+    (hasRoutes ? eff.routes[0].port : undefined);
 
   if (!targetPort) {
     throw new Error(
-      `No local port specified.\n\nPass a port (e.g. "cfpipe 3000 --prefix ${options.prefix}") or pass --cmd to wrap a stdio MCP server.`
+      `No local port specified.\n\nPass a port (e.g. "cfpipe 3000 --prefix ${options.prefix}"), add --route /api=8000, or pass --cmd to wrap a stdio MCP server.`
     );
   }
+
+  const normalizedRoutes = hasRoutes
+    ? resolveRoutes(eff.routes, options.port, eff.localHost)
+    : [];
 
   const resolved = pickAvailablePrefix(options.prefix, {
     domain: eff.domain,
@@ -132,6 +148,11 @@ export async function startTunnel(
   let tunnelTargetPort = targetPort;
 
   if (authToken) {
+    if (normalizedRoutes.length > 1) {
+      warn(
+        "[cfpipe] Bearer auth proxy currently wraps only the primary target port; secondary path routes bypass the local auth proxy."
+      );
+    }
     authProxy = await startAuthProxy(targetPort, authToken);
     tunnelTargetPort = authProxy.port;
   }
@@ -207,12 +228,22 @@ export async function startTunnel(
     spawnManaged("supergateway", "npx", gwArgs);
   }
 
+  const effectiveRoutes =
+    authProxy && normalizedRoutes.length > 0
+      ? normalizedRoutes.map((r) =>
+          r.port === targetPort && r.isCatchAll
+            ? { ...r, port: tunnelTargetPort, service: `http://127.0.0.1:${tunnelTargetPort}` }
+            : r
+        )
+      : normalizedRoutes;
+
   const cfConfigPath = writeTunnelConfig(
     resolved.tunnelName,
     tunnelId,
     resolved.hostname,
     tunnelTargetPort,
-    eff.localHost
+    eff.localHost,
+    effectiveRoutes
   );
 
   const cfArgs = ["tunnel", "--config", cfConfigPath, "run"];
@@ -246,6 +277,7 @@ export async function startTunnel(
     port: targetPort,
     tunnelTargetPort,
     authToken,
+    routes: normalizedRoutes,
     stop,
     children,
   };

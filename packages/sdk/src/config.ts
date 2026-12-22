@@ -5,6 +5,42 @@ import { dirname, join, resolve } from "node:path";
 
 export type TransportProtocol = "auto" | "http2" | "quic";
 
+export interface RouteRule {
+  path: string;
+  port: number;
+  localHost?: string;
+}
+
+export function parseRouteSpec(spec: string): RouteRule {
+  const eqIdx = spec.indexOf("=");
+  if (eqIdx === -1) {
+    throw new Error(`Invalid route "${spec}". Use <path>=<port> (e.g. /api=8000 or /api/*=8000).`);
+  }
+  const rawPath = spec.slice(0, eqIdx).trim();
+  const rawTarget = spec.slice(eqIdx + 1).trim();
+  if (!rawPath.startsWith("/")) {
+    throw new Error(`Invalid route path "${rawPath}". Route paths must start with "/".`);
+  }
+  let port: number;
+  let localHost: string | undefined;
+  if (/^\d+$/.test(rawTarget)) {
+    port = Number(rawTarget);
+  } else {
+    let parsed: URL;
+    try {
+      parsed = new URL(rawTarget.includes("://") ? rawTarget : `http://${rawTarget}`);
+    } catch {
+      throw new Error(`Invalid route target "${rawTarget}". Expected a port or host:port.`);
+    }
+    port = Number(parsed.port || (parsed.protocol === "https:" ? 443 : 80));
+    localHost = parsed.hostname;
+  }
+  if (!Number.isInteger(port) || port <= 0 || port > 65535) {
+    throw new Error(`Invalid route port "${rawTarget}". Expected 1-65535.`);
+  }
+  return localHost ? { path: rawPath, port, localHost } : { path: rawPath, port };
+}
+
 export interface RetryConfig {
   collision: number;
   startup: number;
@@ -22,6 +58,7 @@ export interface CfpipeConfig {
   readyTimeoutMs?: number;
   overwriteDns?: boolean;
   cloudflaredBin?: string;
+  routes?: RouteRule[];
 }
 
 export interface ResolvedCfpipeConfig {
@@ -35,6 +72,7 @@ export interface ResolvedCfpipeConfig {
   readyTimeoutMs: number;
   overwriteDns: boolean;
   cloudflaredBin: string;
+  routes: RouteRule[];
 }
 
 export interface DetectedDefaults {
@@ -107,7 +145,18 @@ function parseScalar(raw: string): string | number | boolean {
 
 export function parseConfigYaml(yaml: string): CfpipeConfig {
   const cfg: CfpipeConfig = {};
-  let inRetries = false;
+  let section: "none" | "retries" | "routes" = "none";
+  let currentRoute: Partial<RouteRule> | null = null;
+
+  const flushRoute = () => {
+    if (currentRoute && typeof currentRoute.path === "string" && typeof currentRoute.port === "number") {
+      cfg.routes = cfg.routes ?? [];
+      const rule: RouteRule = { path: currentRoute.path, port: currentRoute.port };
+      if (currentRoute.localHost) rule.localHost = currentRoute.localHost;
+      cfg.routes.push(rule);
+    }
+    currentRoute = null;
+  };
 
   for (const rawLine of yaml.split(/\r?\n/)) {
     const line = stripInlineComment(rawLine).replace(/\s+$/, "");
@@ -115,17 +164,23 @@ export function parseConfigYaml(yaml: string): CfpipeConfig {
 
     const indent = line.match(/^\s*/)?.[0].length ?? 0;
     const trimmed = line.trim();
-    const colonIdx = trimmed.indexOf(":");
-    if (colonIdx === -1) continue;
-
-    const key = trimmed.slice(0, colonIdx).trim();
-    const rawVal = trimmed.slice(colonIdx + 1).trim();
 
     if (indent === 0) {
-      inRetries = false;
+      flushRoute();
+      section = "none";
+      const colonIdx = trimmed.indexOf(":");
+      if (colonIdx === -1) continue;
+      const key = trimmed.slice(0, colonIdx).trim();
+      const rawVal = trimmed.slice(colonIdx + 1).trim();
+
       if (key === "retries" && rawVal === "") {
-        inRetries = true;
+        section = "retries";
         cfg.retries = cfg.retries ?? {};
+        continue;
+      }
+      if (key === "routes" && rawVal === "") {
+        section = "routes";
+        cfg.routes = cfg.routes ?? [];
         continue;
       }
       const val = parseScalar(rawVal);
@@ -139,15 +194,44 @@ export function parseConfigYaml(yaml: string): CfpipeConfig {
       } else if (key === "readyTimeoutMs" && typeof val === "number") cfg.readyTimeoutMs = val;
       else if (key === "overwriteDns") cfg.overwriteDns = Boolean(val);
       else if (key === "cloudflaredBin") cfg.cloudflaredBin = String(val);
-    } else if (inRetries) {
+    } else if (section === "retries") {
+      const colonIdx = trimmed.indexOf(":");
+      if (colonIdx === -1) continue;
+      const key = trimmed.slice(0, colonIdx).trim();
+      const rawVal = trimmed.slice(colonIdx + 1).trim();
       const val = parseScalar(rawVal);
       cfg.retries = cfg.retries ?? {};
       if (key === "collision" && typeof val === "number") cfg.retries.collision = val;
       else if (key === "startup" && typeof val === "number") cfg.retries.startup = val;
       else if (key === "delayMs" && typeof val === "number") cfg.retries.delayMs = val;
+    } else if (section === "routes") {
+      if (trimmed.startsWith("-")) {
+        flushRoute();
+        currentRoute = {};
+        const rest = trimmed.slice(1).trim();
+        if (rest) {
+          const colonIdx = rest.indexOf(":");
+          if (colonIdx !== -1) {
+            const key = rest.slice(0, colonIdx).trim();
+            const val = parseScalar(rest.slice(colonIdx + 1).trim());
+            if (key === "path") currentRoute.path = String(val);
+            else if (key === "port" && typeof val === "number") currentRoute.port = val;
+            else if (key === "localHost") currentRoute.localHost = String(val);
+          }
+        }
+      } else if (currentRoute) {
+        const colonIdx = trimmed.indexOf(":");
+        if (colonIdx === -1) continue;
+        const key = trimmed.slice(0, colonIdx).trim();
+        const val = parseScalar(trimmed.slice(colonIdx + 1).trim());
+        if (key === "path") currentRoute.path = String(val);
+        else if (key === "port" && typeof val === "number") currentRoute.port = val;
+        else if (key === "localHost") currentRoute.localHost = String(val);
+      }
     }
   }
 
+  flushRoute();
   return cfg;
 }
 
@@ -177,6 +261,18 @@ export function serializeConfigYaml(cfg: CfpipeConfig): string {
     `readyTimeoutMs: ${cfg.readyTimeoutMs ?? 15000}`,
     `overwriteDns: ${cfg.overwriteDns ? "true" : "false"}`,
     `cloudflaredBin: ${q(cfg.cloudflaredBin)}`,
+    ...(cfg.routes && cfg.routes.length > 0
+      ? [
+          "",
+          "# Optional path-based routing under one URL",
+          "routes:",
+          ...cfg.routes.flatMap((r) => [
+            `  - path: ${q(r.path)}`,
+            `    port: ${r.port}`,
+            ...(r.localHost ? [`    localHost: ${q(r.localHost)}`] : []),
+          ]),
+        ]
+      : []),
     "",
   ].join("\n");
 }
@@ -249,6 +345,7 @@ export function resolveEffectiveConfig(
     readyTimeoutMs: overrides.readyTimeoutMs ?? fileCfg.readyTimeoutMs ?? 15000,
     overwriteDns: overrides.overwriteDns ?? fileCfg.overwriteDns ?? false,
     cloudflaredBin: overrides.cloudflaredBin ?? envBin ?? fileCfg.cloudflaredBin ?? "",
+    routes: overrides.routes && overrides.routes.length > 0 ? overrides.routes : (fileCfg.routes ?? []),
   };
 }
 

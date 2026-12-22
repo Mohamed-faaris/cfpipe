@@ -5,3 +5,4 @@ export * from "./service.js";
 export * from "./config.js";
 export * from "./tunnel.js";
 export * from "./runner.js";
+export * from "./update-check.js";

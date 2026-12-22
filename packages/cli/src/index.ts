@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync } from "node:fs";
 import { hostname } from "node:os";
-import { resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline/promises";
 import {
   CLOUDFLARED_DOWNLOADS_URL,
+  checkForUpdate,
+  formatUpdateNotice,
+  parseRouteSpec,
   DEFAULT_RETRIES,
   deleteTunnel,
   detectDefaults,
@@ -44,6 +48,36 @@ function hasFlag(list: string[], name: string): boolean {
   return list.includes(name);
 }
 
+function getAllFlags(list: string[], name: string): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < list.length; i++) {
+    if (list[i] === name && list[i + 1] !== undefined) {
+      out.push(list[i + 1]);
+      i += 1;
+    }
+  }
+  return out;
+}
+
+function getCliVersion(): string {
+  try {
+    const pkgPath = join(dirname(fileURLToPath(import.meta.url)), "..", "package.json");
+    const pkg = JSON.parse(readFileSync(pkgPath, "utf8")) as { version?: string };
+    return pkg.version ?? "0.0.0";
+  } catch {
+    return "0.0.0";
+  }
+}
+
+function startUpdateCheck(): void {
+  const currentVersion = getCliVersion();
+  void checkForUpdate({ packageName: "cfpipe-cli", currentVersion }).then((res) => {
+    if (res?.updateAvailable) {
+      console.error(formatUpdateNotice(res.packageName, res.currentVersion, res.latestVersion));
+    }
+  });
+}
+
 function printHelp(): void {
   console.log(`cfpipe - Dev tool for quick local testing, sharing, and Cloudflare Tunnel access
 
@@ -68,6 +102,7 @@ Options:
   --port <port>       Local port to expose (auto-picked free port with --cmd)
   --cmd <command>     Wrap a stdio MCP server with supergateway -> Streamable HTTP
   --base-path <path>  Optional base path (e.g. "/app")
+  --route <path=port> Path-based route under the same URL (repeatable, e.g. /api=8000)
   --token <secret>    Constant Bearer token (overrides config.yaml token)
   --auto-auth         Generate a fresh random Bearer token when no constant token is set
   --config <path>     Explicit path to flat config.yaml (default: ./cfpipe.yaml or ~/.cfpipe/config.yaml)
@@ -85,6 +120,7 @@ Config keys (flat config.yaml — no profiles):
 Examples:
   cfpipe init
   cfpipe 3000 --prefix demo
+  cfpipe 5173 --prefix app --route /api=8000
   cfpipe config set domain example.com
   cfpipe config set token my-constant-secret
   cfpipe config set retries.collision 5
@@ -489,6 +525,8 @@ async function cmdExpose(): Promise<void> {
   }
 
   const defaultPrefix = `${hostname().split(".")[0]}-${port ?? "mcp"}`;
+  const routeSpecs = getAllFlags(args, "--route");
+  const routes = routeSpecs.length > 0 ? routeSpecs.map(parseRouteSpec) : undefined;
   const protocolRaw = getFlag(args, "--protocol");
   const protocol =
     protocolRaw === "auto" || protocolRaw === "http2" || protocolRaw === "quic"
@@ -502,6 +540,7 @@ async function cmdExpose(): Promise<void> {
     domain: getFlag(args, "--domain"),
     suffix: getFlag(args, "--suffix"),
     basePath: getFlag(args, "--base-path"),
+    routes,
     token: getFlag(args, "--token"),
     autoAuth: hasFlag(args, "--auto-auth") ? true : undefined,
     configPath,
@@ -514,11 +553,19 @@ async function cmdExpose(): Promise<void> {
   const handle = await startTunnel(opts);
 
   console.log(`\nLive at: ${handle.publicUrl}`);
-  console.log(
-    `Tunnel:  ${handle.resolved.tunnelName} -> http://127.0.0.1:${handle.port}${
-      handle.authToken ? ` (protected via local Bearer proxy on :${handle.tunnelTargetPort})` : ""
-    }`
-  );
+  if (handle.routes.length > 0) {
+    console.log(`Tunnel:  ${handle.resolved.tunnelName} (path-based routes)`);
+    for (const r of handle.routes) {
+      const displayPath = r.isCatchAll ? "/*" : `${r.prefix}/*`;
+      console.log(`  ${displayPath.padEnd(18)} -> ${r.service}`);
+    }
+  } else {
+    console.log(
+      `Tunnel:  ${handle.resolved.tunnelName} -> http://127.0.0.1:${handle.port}${
+        handle.authToken ? ` (protected via local Bearer proxy on :${handle.tunnelTargetPort})` : ""
+      }`
+    );
+  }
   if (handle.authToken) {
     console.log(`Bearer:  ${handle.authToken}`);
   }
@@ -543,6 +590,8 @@ async function main(): Promise<void> {
     printHelp();
     process.exit(0);
   }
+
+  startUpdateCheck();
 
   switch (subcommand) {
     case "init":

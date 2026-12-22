@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { DEFAULT_RETRIES } from "./config.js";
+import { DEFAULT_RETRIES, type RouteRule } from "./config.js";
 import {
   assertCloudflaredAuth,
   assertCloudflaredInstalled,
@@ -46,6 +46,97 @@ export interface PickPrefixOptions {
   onWarn?: (message: string) => void;
   checker?: TunnelChecker;
   rng?: () => number;
+}
+
+export interface NormalizedRoute {
+  path: string;
+  prefix: string;
+  regex: string | null;
+  isCatchAll: boolean;
+  port: number;
+  localHost: string;
+  service: string;
+}
+
+function escapeRegexLiteral(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, (m) => "\\" + m);
+}
+
+export function normalizeRoutePath(raw: string): {
+  prefix: string;
+  isCatchAll: boolean;
+  regex: string | null;
+} {
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith("/")) {
+    throw new Error(`Invalid route path "${raw}". Route paths must start with "/".`);
+  }
+  const withoutWildcard = trimmed.endsWith("/*")
+    ? trimmed.slice(0, -2)
+    : trimmed.endsWith("*")
+      ? trimmed.slice(0, -1)
+      : trimmed;
+  const normalized = withoutWildcard.replace(/\/+$/, "") || "/";
+  if (normalized === "/") {
+    return { prefix: "/", isCatchAll: true, regex: null };
+  }
+  return {
+    prefix: normalized,
+    isCatchAll: false,
+    regex: `^${escapeRegexLiteral(normalized)}(/.*)?$`,
+  };
+}
+
+export function resolveRoutes(
+  routes: RouteRule[],
+  defaultPort: number | undefined,
+  defaultLocalHost = "127.0.0.1"
+): NormalizedRoute[] {
+  const seen = new Set<string>();
+  const resolved: NormalizedRoute[] = [];
+
+  for (const r of routes) {
+    if (!Number.isInteger(r.port) || r.port <= 0 || r.port > 65535) {
+      throw new Error(`Invalid route port "${r.port}" for path "${r.path}". Expected 1-65535.`);
+    }
+    const { prefix, isCatchAll, regex } = normalizeRoutePath(r.path);
+    if (seen.has(prefix)) {
+      throw new Error(`Duplicate route path "${prefix}" in path-based routing configuration.`);
+    }
+    seen.add(prefix);
+    const localHost = (r.localHost ?? defaultLocalHost).trim() || "127.0.0.1";
+    resolved.push({
+      path: r.path.trim(),
+      prefix,
+      regex,
+      isCatchAll,
+      port: r.port,
+      localHost,
+      service: `http://${localHost}:${r.port}`,
+    });
+  }
+
+  if (defaultPort !== undefined && !seen.has("/")) {
+    const localHost = defaultLocalHost.trim() || "127.0.0.1";
+    resolved.push({
+      path: "/*",
+      prefix: "/",
+      regex: null,
+      isCatchAll: true,
+      port: defaultPort,
+      localHost,
+      service: `http://${localHost}:${defaultPort}`,
+    });
+  }
+
+  // Sort most-specific prefix first, catch-all "/" last
+  resolved.sort((a, b) => {
+    if (a.isCatchAll && !b.isCatchAll) return 1;
+    if (!a.isCatchAll && b.isCatchAll) return -1;
+    return b.prefix.length - a.prefix.length;
+  });
+
+  return resolved;
 }
 
 export interface ListedTunnel {
@@ -266,17 +357,30 @@ export function writeTunnelConfig(
   tunnelId: string,
   hostname: string,
   targetPort: number,
-  localHost = "127.0.0.1"
+  localHost = "127.0.0.1",
+  routes?: NormalizedRoute[]
 ): string {
   const cfgPath = getCfpipeConfigPath(tunnelName);
   mkdirSync(join(homedir(), ".cfpipe", "configs"), { recursive: true });
   const credsPath = join(getCloudflaredDir(), `${tunnelId}.json`);
+
+  const ingressLines =
+    routes && routes.length > 0
+      ? routes.flatMap((r) => [
+          `  - hostname: ${hostname}`,
+          ...(r.regex ? [`    path: ${r.regex}`] : []),
+          `    service: ${r.service}`,
+        ])
+      : [
+          `  - hostname: ${hostname}`,
+          `    service: http://${localHost}:${targetPort}`,
+        ];
+
   const content = [
     `tunnel: ${tunnelId}`,
     `credentials-file: ${credsPath}`,
     "ingress:",
-    `  - hostname: ${hostname}`,
-    `    service: http://${localHost}:${targetPort}`,
+    ...ingressLines,
     "  - service: http_status:404",
     "",
   ].join("\n");
